@@ -19,6 +19,7 @@ const a = process.argv.slice(2);
 if (a[0] === "auth") process.exit(process.env.FAKE_SIN_SESION ? 1 : 0);
 const nombre = /name:"([^"]+)"/.exec(a.join(" "))[1];
 if (nombre === "roto") { console.error("GraphQL: Could not resolve to a Repository with the name 'roto'."); process.exit(1); }
+if (process.env.FAKE_EDITA) (await import("node:fs")).appendFileSync(process.env.FAKE_EDITA, "editado durante la consulta");
 if (nombre === "cuelga") { setInterval(() => {}, 1000); } else {
   const datos = { uno: ["2026-11-10T23:30:00Z", 3], dos: ["2026-10-01T00:00:00Z", 0] }[nombre];
   console.log(JSON.stringify({ data: { repository: { pushedAt: datos[0], issues: { totalCount: datos[1] } } } }));
@@ -144,6 +145,16 @@ test("una URL de GitHub mal escrita se avisa en vez de saltarse en silencio", ()
     assert.match(r.stderr, /uno: URL de GitHub no reconocida/, url);
     assert.equal(leer(vault, "uno"), original, url);
   }
+});
+
+test("si la nota cambia durante la consulta, no se pisa, se avisa y sale con 1", () => {
+  const original = nota("https://github.com/usuario/uno");
+  const vault = vaultCon({ uno: original });
+  const r = ejecutar(vault, { FAKE_EDITA: path.join(vault, "01 Proyectos", "uno.md") });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /uno \(usuario\/uno\): la nota cambió/);
+  assert.equal(leer(vault, "uno"), original + "editado durante la consulta");
+  assert.deepEqual(fs.readdirSync(path.join(vault, "01 Proyectos")), ["uno.md"]);
 });
 
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

@@ -47,9 +47,9 @@ function ponerCampo(fm, eol, k, v, tras) {
   const reTras = new RegExp(`^${tras}:.*$`, "m");
   return reTras.test(fm) ? fm.replace(reTras, (l) => l + eol + linea) : fm + eol + linea;
 }
-function escribirSiCambia(f, contenido) {
-  if (fs.readFileSync(f, "utf8") === contenido) return false;
-  escribirAtomico(f, contenido);
+function escribirSiCambia(f, original, contenido) {
+  if (contenido === original) return false;
+  escribirAtomico(f, contenido, { original });
   return true;
 }
 
@@ -95,7 +95,7 @@ for (const f of nombres) {
     consultados++;
     let fm = ponerCampo(p.fm, p.eol, "ultimo_push", push, "ultimo_commit");
     fm = ponerCampo(fm, p.eol, "issues_abiertos", issues, "ultimo_push");
-    if (escribirSiCambia(ruta, texto.slice(0, p.ini) + fm + texto.slice(p.ini + p.fm.length))) actualizadas++;
+    if (escribirSiCambia(ruta, texto, texto.slice(0, p.ini) + fm + texto.slice(p.ini + p.fm.length))) actualizadas++;
   } catch (e) {
     fallos.push(`${f.slice(0, -3)} (${m[1]}/${m[2]}): ${causa(e)}`);
   }

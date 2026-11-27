@@ -35,4 +35,18 @@ test("un error que no es de bloqueo no se reintenta", () => {
   assert.ok(!fs.existsSync(f + ".tmp"));
 });
 
+test("con `original`, si el archivo cambió entre reintentos no lo pisa", () => {
+  const f = path.join(tmp, "d.md");
+  fs.writeFileSync(f, "original");
+  let llamadas = 0;
+  const renombrar = (a, b) => {
+    if (++llamadas === 1) { fs.writeFileSync(f, "de otro"); throw error("EPERM"); }
+    fs.renameSync(a, b);
+  };
+  assert.throws(() => escribirAtomico(f, "mío", { original: "original", renombrar }), { code: "ECAMBIO" });
+  assert.equal(llamadas, 1);
+  assert.equal(fs.readFileSync(f, "utf8"), "de otro");
+  assert.ok(!fs.existsSync(f + ".tmp"));
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
