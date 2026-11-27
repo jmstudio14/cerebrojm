@@ -208,6 +208,62 @@ Desde la ficha de un proyecto en `cerebrojm-app`, abrir una conversación con Cl
 
 ---
 
+## Pendiente priorizado
+Índice de todo lo que falta, ordenado el 2026-11-27. Reúne este roadmap, el de `cerebrojm-app` y el [BACKLOG](docs/roadmap/BACKLOG.md). **No tiene casillas:** cada tarea se marca en su origen. No cambia la regla de las fases.
+
+Contrastado con el código, sin reproducir los fallos. El estado de AUD-028 y AUD-039 y el de las fases sin cerrar salen de la documentación.
+
+### Prioridad alta
+Riesgo de datos, app inutilizable o sin red de seguridad.
+
+| Tarea | Origen |
+|---|---|
+| El escáner no reconoce el frontmatter tras una línea en blanco o espacios y pondría otro encima (deducido del código) | AUD-001, parcial |
+| App: un campo repetido en el frontmatter lanza un error sin capturar | Roadmap de la app |
+| App: la CI falla en GitHub (`e2e:app`) | Roadmap de la app |
+
+### Prioridad media
+Errores funcionales y cerrar lo ya empezado.
+
+| Tarea | Origen |
+|---|---|
+| Agenda: un evento mal formado puede tumbarla entera | AUD-010, parcial |
+| Agenda: spike de `ical.js`, que condiciona las cuatro filas siguientes | FEAT-014 |
+| Agenda: repeticiones con la `TZID` de otra zona | AUD-011 |
+| Agenda: `BYSETPOS` con varios días, `DAILY` con `BYDAY` y `YEARLY` | AUD-012, AUD-013, AUD-018 |
+| Agenda: parámetros entre comillas que contienen `:` | AUD-016 |
+| Agenda: un evento de varios días solo sale el primero | AUD-036 |
+| Escáner: un permiso denegado lo aborta entero, y dos nombres que solo cambian en mayúsculas chocan | AUD-025, AUD-023 |
+| Una `valoracion` fuera de rango rompe el índice de herramientas | AUD-022, parcial |
+| Claude Code: probar «Preparar PR» contra un repo real | Fase 7 |
+| Cumplir los «Terminado si» del agente, la app y el estado automático de los repos | Fases 2, 3 y 4 |
+| Dar de alta los proyectos que no están en GitHub | Fase 5 |
+| Probar la captura desde el móvil | Fase 6, FEAT-007 |
+| App: pruebas intermitentes de `e2e` y `e2e:app`, captura rápida a mano y workflow de releases sin ejecutar | Roadmap de la app |
+| Diagnóstico: comprobar la tarea programada de `repos.mjs` | Correcciones pendientes |
+
+### Prioridad baja
+Coherencia, mejoras y futuro.
+
+| Tarea | Origen |
+|---|---|
+| Modelo temporal (`ultima_actividad`) | FEAT-001, AUD-020, AUD-021 |
+| Esquema único y validación, también en la app | FEAT-012, AUD-030, roadmap de la app |
+| El escáner reescribe las notas en cada día distinto aunque no cambien los datos | AUD-031 |
+| Tope de 5000 pasos en las repeticiones no diarias | AUD-017, parcial |
+| Tests de las fechas límite de la agenda y casos de prueba que faltan | Correcciones pendientes, AUD-039 |
+| CI: `permissions` y acciones fijadas por SHA | AUD-033 |
+| Full Calendar sin mantenimiento y licencias de los plugins | AUD-034, AUD-035 |
+| Comprobar la versión de Node en los `.bat` y comprobar tipos | AUD-032, AUD-040 |
+| README: faltan límites de las repeticiones | AUD-028, parcial |
+| Tareas avanzadas, decisiones por proyecto, catálogo ampliado y notas duplicadas | FEAT-005, FEAT-006, FEAT-009, FEAT-011 |
+| App: firma de código y actualizador | Roadmap de la app |
+| Calendario bidireccional | Ideas sin priorizar |
+
+**Aplazado o aceptado, sin acción:** búsqueda semántica (FEAT-010) y el historial del repositorio antiguo (AUD-005, riesgo aceptado).
+
+---
+
 ## Correcciones pendientes
 Fallos y desajustes encontrados en la auditoría del 2026-11-20 (scripts, tests, CI, Panel, plantillas, comandos, ADR y documentación). Arreglarlos está permitido con la congelación de la Fase 1, porque son correcciones. Lo marcado «posible» falta reproducirlo.
 
@@ -289,6 +345,8 @@ Fallos y desajustes encontrados en la auditoría del 2026-11-20 (scripts, tests,
 - [x] AUD-002 (P0, [BACKLOG](docs/roadmap/BACKLOG.md)): dos herramientas con el mismo nombre ya no comparten ficha. Las dos llevan su dueño (`skills (a)`, `skills (b)`), en cualquier orden de escaneo. Una ficha antigua con el nombre sin sufijo no se toca y el escáner avisa.
 
 ## Ideas sin priorizar
+Lo que sigue abierto está ordenado en *Pendiente priorizado*.
+
 - **Claude Code desde la app de escritorio**: seleccionar un proyecto y abrir una conversación contextual para analizar mejoras o implementar una fase elegida.
   - **Modos:** consultar, preparar un plan e implementar solo tras aprobarlo.
   - **Contexto visible:** proyecto y repositorio seleccionados, reglas (`CLAUDE.md`), roadmap, rama actual y cambios locales antes de ejecutar.
@@ -437,3 +495,4 @@ Fallos y desajustes encontrados en la auditoría del 2026-11-20 (scripts, tests,
 - 2026-11-27: `escanear.mjs` protegido igual que `repos.mjs`: si una ficha cambia mientras se procesa, no la toca, avisa, sigue con el resto y sale con 1. Verificado: test nuevo (en rojo sin el cambio). **Sin verificar:** un escaneo con las carpetas reales. El instante entre la última comparación y el renombrado no se cierra: exigiría un cerrojo común con la app y no cubriría Obsidian ni sincronizadores.
 - 2026-11-27: Fase 7 (Claude Code desde la app) abierta e implementada en `cerebrojm-app` por petición expresa, con fases anteriores sin cerrar. Verificado: tests de Rust, unitarios y de pantallas, y una prueba de la app real con el CLI real sobre un repo temporal. Al revisarlo se encontró que los ajustes del repo abierto podían ejecutar órdenes o desviar las peticiones; ahora se bloquea. **Sin probar:** preparar el PR contra GitHub y el rechazo de sesión por la API.
 - 2026-11-27: Claude Code desde la app documentado en `README.md`, `Guía rápida.md`, `TARGET-ARCHITECTURE.md` y los documentos de `cerebrojm-app`; corregida la frase que daba la pantalla de herramientas de la app por solo lectura. Solo documentación.
+- 2026-11-27: añadida la sección *Pendiente priorizado*, que reúne lo que falta de este roadmap, del de `cerebrojm-app` y del backlog en tres prioridades. Solo documentación.
