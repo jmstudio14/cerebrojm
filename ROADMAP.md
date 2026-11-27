@@ -1,6 +1,6 @@
 ---
 tipo: roadmap
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 ---
 
 # Roadmap del cerebro digital
@@ -191,6 +191,21 @@ Solo si en la Fase 1 queda claro que mantenerlo a mano es el problema, y si `/es
 
 **Terminado si:** puedes capturar una idea en el móvil y aparece en el PC sin tocar nada.
 
+## Fase 7: Claude Code desde la app
+Desde la ficha de un proyecto en `cerebrojm-app`, abrir una conversación con Claude Code para analizar mejoras o implementar una fase elegida. Empezada por petición expresa con las fases anteriores abiertas.
+
+- [x] Spike en `cerebrojm-app` (`spikes/claude-code/`): viable con el CLI sin modificar.
+- [x] Protecciones que dejó pendientes: hooks anulados, rama base del *worktree* fija, árbol de procesos terminado al forzar el cierre y sesión rechazada por la API dada por terminada (esta última, probada solo con tests).
+- [x] Modos: consultar, o planificar e implementar solo tras aprobar el plan.
+- [x] Contexto visible antes de ejecutar: proyecto, repo, `CLAUDE.md`, roadmap, rama y cambios locales.
+- [x] Cambios aislados en un *worktree* y diff antes de aceptarlos.
+- [x] Permiso para cada escritura u orden, cancelar y reanudar. «Pausar» no existe.
+- [x] Órdenes ejecutadas y su resultado a la vista, y sesiones que se pueden reanudar o borrar sin guardar transcripciones en el vault ni en Git.
+- [x] No lanzar Claude sobre un repo cuyos ajustes ejecuten órdenes o desvíen las peticiones (fallo encontrado antes del primer commit).
+- [ ] Preparar un PR en borrador desde la app: escrito, sin ejecutar contra un repo real.
+
+**Terminado si:** una fase real de un repo propio se implementa desde la app, y su PR en borrador sale de la app y lo revisas y fusionas tú.
+
 ---
 
 ## Correcciones pendientes
@@ -283,6 +298,7 @@ Fallos y desajustes encontrados en la auditoría del 2026-11-20 (scripts, tests,
   - **Historial y privacidad:** permitir retomar sesiones, sin guardar transcripciones en el vault o Git por defecto; el usuario decide si conservarlas o borrarlas.
   - **Viabilidad:** viable en principio; antes de convertirlo en fase, hacer un *spike* en `cerebrojm-app` para validar la integración local, el streaming, los permisos, la recuperación de sesiones y el aislamiento de cambios.
   - **Spike hecho (2026-11-26):** viable con el CLI sin modificar. Informe en `cerebrojm-app`, `spikes/claude-code/`. Permisos por herramienta MCP (documentada y probada). **Antes de convertirlo en fase:** anular los hooks del repo abierto, fijar la rama base del *worktree*, matar el árbol de procesos al forzar el cierre y dar por terminada una sesión que la API rechace. «Pausar» no existe: solo cancelar y reanudar.
+  - **Ahora es la Fase 7** (2026-11-27).
 - ✅ Vistas con **Bases** (núcleo de Obsidian), por ejemplo tarjetas por estado → `_sistema/vistas/Proyectos.base` (2026-11-26). Verificada en Obsidian 1.15.1
 - ✅ **Templater** (ya incluido y activado): plantilla de proyecto que pregunte los campos en vez de editar el frontmatter → `_sistema/plantillas/Proyecto con preguntas.md` (2026-11-26). Verificada en Obsidian 1.15.1
 - Calendario bidireccional (crear eventos desde Obsidian): solo con una necesidad clara; exige credenciales OAuth y mantenimiento
@@ -419,3 +435,4 @@ Fallos y desajustes encontrados en la auditoría del 2026-11-20 (scripts, tests,
 - 2026-11-27: arreglada la agenda duplicada. Dataview repite el bloque en el mismo contenedor sin cancelar la ejecución anterior; ahora solo pinta la última. Verificado: test nuevo (en rojo antes del cambio) y, en Obsidian 1.15.1 sobre una copia aislada, la agenda sale una vez al abrir, al reabrir, al reiniciar y al guardar una nota con la descarga pendiente. **Sin verificar:** en la nota diaria y la revisión semanal, que usan la misma vista.
 - 2026-11-27: `repos.mjs` ya no pisa lo que se cambie en una nota mientras consulta GitHub: `escribirAtomico` admite `original` y, si la nota cambió, no la toca; se avisa, sale con 1 y se actualiza en la siguiente ejecución. Verificado: 2 tests nuevos (en rojo antes del cambio). **Límite:** entre la última comparación y el renombrado queda un instante sin proteger. `escanear.mjs` sigue sin esta protección.
 - 2026-11-27: `escanear.mjs` protegido igual que `repos.mjs`: si una ficha cambia mientras se procesa, no la toca, avisa, sigue con el resto y sale con 1. Verificado: test nuevo (en rojo sin el cambio). **Sin verificar:** un escaneo con las carpetas reales. El instante entre la última comparación y el renombrado no se cierra: exigiría un cerrojo común con la app y no cubriría Obsidian ni sincronizadores.
+- 2026-11-27: Fase 7 (Claude Code desde la app) abierta e implementada en `cerebrojm-app` por petición expresa, con fases anteriores sin cerrar. Verificado: tests de Rust, unitarios y de pantallas, y una prueba de la app real con el CLI real sobre un repo temporal. Al revisarlo se encontró que los ajustes del repo abierto podían ejecutar órdenes o desviar las peticiones; ahora se bloquea. **Sin probar:** preparar el PR contra GitHub y el rechazo de sesión por la API.

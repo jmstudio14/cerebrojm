@@ -103,7 +103,7 @@ Detecta las skills, agentes y servidores MCP que usan tus proyectos (`skills-loc
 
 ### App de escritorio (opcional)
 
-`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push») y tiene una pantalla de solo lectura con las herramientas de `05 Herramientas/`.
+`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push») y tiene una pantalla de solo lectura con las herramientas de `05 Herramientas/`. Desde la ficha de un proyecto con `ruta_local` puede además conversar con Claude Code sobre su repo: consultar, o implementar en un *worktree* aparte tras aprobar el plan.
 
 <div align="center">
   <img src="_sistema/assets/app-inicio.png" alt="App de escritorio: Inicio con KPIs, foco de hoy, alertas y agenda" width="92%">
