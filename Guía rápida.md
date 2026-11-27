@@ -53,6 +53,8 @@ Abre Claude Code en la carpeta del vault. Ninguno de estos comandos hace commit 
 | `/implementar <nombre>` | Con tu aprobación, implementa esa fase en una rama y abre un PR en borrador. Nunca fusiona |
 | `/seguimiento [nombre]` | Vigila los PRs de fase abiertos (CI y comentarios) |
 
+**Desde la app de escritorio** (`cerebrojm-app`), sin abrir terminal: en la ficha de un proyecto con `ruta_local`, **Conversación con Claude**. Puedes **consultar**, o **planificar e implementar** en una copia aparte del repo; no escribe hasta que apruebas el plan. Úsalo solo con repos de confianza.
+
 ## Atajos útiles
 - `Ctrl+P` → *Templates: Insert template*: insertar una plantilla.
 - `Ctrl+P` → *Full Calendar: Open Calendar*: abrir el calendario.

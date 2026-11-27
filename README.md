@@ -103,7 +103,7 @@ Detecta las skills, agentes y servidores MCP que usan tus proyectos (`skills-loc
 
 ### App de escritorio (opcional)
 
-`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push») y tiene una pantalla de solo lectura con las herramientas de `05 Herramientas/`. Desde la ficha de un proyecto con `ruta_local` puede además conversar con Claude Code sobre su repo: consultar, o implementar en un *worktree* aparte tras aprobar el plan.
+`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push») y tiene una pantalla con las herramientas de `05 Herramientas/`, donde se editan `uso` y `valoracion` y se confirma una ficha. Desde la ficha de un proyecto con `ruta_local` puede además conversar con Claude Code sobre su repo: consultar, o implementar en un *worktree* aparte tras aprobar el plan.
 
 <div align="center">
   <img src="_sistema/assets/app-inicio.png" alt="App de escritorio: Inicio con KPIs, foco de hoy, alertas y agenda" width="92%">
@@ -353,7 +353,7 @@ ultima_revision: 2026-11-18  # +14 días → estancado
 proxima_accion: "Una acción concreta"
 entregable: "Un libro"     # opcional: qué produce al terminar (personal/creativo)
 repo: "https://github.com/…"
-ruta_local: "C:\\Programacion\\mi-proyecto"   # lo rellena el escáner
+ruta_local: "C:\\Programacion\\mi-proyecto"   # lo rellena el escáner; la app lo usa para Claude Code
 ultimo_commit: 2026-11-10  # lo escribe el escáner
 etiquetas: [revisar]       # el escáner marca «revisar» hasta que lo confirmas
 escaneado: 2026-11-18      # lo escribe el escáner: fecha del último escaneo
@@ -432,6 +432,7 @@ cerebrojm/
 | **4** | 🟡 Implementada, sin cerrar | Estado de los repos actualizado automáticamente desde GitHub (`repos.mjs`) |
 | **5** | 🔄 Parcial | Proyectos personales y creativos: la plantilla ya sirve; falta dar de alta los proyectos |
 | **6** | 🟡 Preparada, sin cerrar | Captura desde el móvil con Obsidian Sync (opcional): falta configurarlo y probarlo |
+| **7** | 🟡 Implementada, sin cerrar | Conversar con Claude Code sobre un proyecto desde la app de escritorio |
 
 «Sin cerrar» significa que el código está hecho, pero la condición de entrada o el criterio de terminado del roadmap aún no se han marcado. Detalle en **[ROADMAP.md](ROADMAP.md)**. Regla: no se empieza una fase hasta cerrar la anterior.
 

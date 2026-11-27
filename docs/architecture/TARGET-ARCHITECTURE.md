@@ -40,7 +40,7 @@ flowchart TB
 ### 2.1 Obsidian (interfaz y almacenamiento)
 - **Responsabilidad:** edición, navegación, vistas (Dataview, Bases) y almacenamiento en Markdown.
 - **Tecnología:** Obsidian, Dataview 0.5.68 (ya incluido) y Bases (núcleo).
-- **Complemento:** app Tauri en el repo `cerebrojm-app`, ya construida ([ADR-0003](ADR/0003-interfaz-obsidian-frente-a-app.md)).
+- **Complemento:** app Tauri en el repo `cerebrojm-app`, ya construida ([ADR-0003](ADR/0003-interfaz-obsidian-frente-a-app.md)). Desde ella se puede además conversar con Claude Code sobre el repo de un proyecto (Fase 7 del [ROADMAP](../../ROADMAP.md)).
 - **Dependencias:** plugins de la comunidad.
 - **Riesgos:** cambios en la API de Dataview; plugins sin mantenimiento (AUD-034).
 - **Mantenimiento:** bajo.
