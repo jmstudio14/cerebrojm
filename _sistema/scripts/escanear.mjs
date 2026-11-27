@@ -198,11 +198,13 @@ function herramientasDe(dir) {
 
 // ---------------------------------------------------------------- frontmatter
 // `bom` y `crlf` se conservan al reescribir la nota (ver `reconstruir`).
+// Devuelve null si la nota no empieza por frontmatter (las líneas en blanco y espacios previos no cuentan).
 function partir(texto) {
   const bom = texto.charCodeAt(0) === 0xfeff ? texto[0] : "";
-  const m = texto.slice(bom.length).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  const crlf = texto.includes("\r\n");
-  return m ? { fm: m[1], cuerpo: texto.slice(bom.length + m[0].length), bom, crlf } : { fm: "", cuerpo: texto, bom, crlf };
+  // `??`: con el frontmatter vacío, un `---` del cuerpo no se toma como cierre.
+  const m = texto.slice(bom.length).match(/^\s*---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/);
+  if (!m) return null;
+  return { fm: m[1] ?? "", cuerpo: texto.slice(bom.length + m[0].length), bom, crlf: texto.includes("\r\n") };
 }
 function reconstruir({ bom, crlf }, nfm, cuerpo) {
   const t = `---\n${nfm}\n---\n${cuerpo}`;
@@ -215,7 +217,7 @@ function leerCampo(fm, k) {
 function ponerCampo(fm, k, v) {
   const linea = `${k}: ${v}`;
   const re = new RegExp(`^${k}:.*$`, "m");
-  return re.test(fm) ? fm.replace(re, () => linea) : fm + "\n" + linea;
+  return re.test(fm) ? fm.replace(re, () => linea) : fm ? fm + "\n" + linea : linea;
 }
 const comillas = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 
@@ -234,8 +236,14 @@ function escribirSiCambia(f, contenido, original) {
   return true;
 }
 // Si la nota cambió mientras se procesaba, no se toca: se avisa y se sigue con el resto.
+// Sin frontmatter reconocible tampoco se toca: escribir uno desplazaría el que hubiera.
+const omitidas = [];
 function actualizarNota(f, actualizar, datos) {
   const original = leer(f);
+  if (!partir(original)) {
+    omitidas.push(path.basename(f, ".md"));
+    return false;
+  }
   try { return escribirSiCambia(f, actualizar(original, datos), original); }
   catch (e) {
     if (e.code !== "ECAMBIO") throw e;
@@ -492,6 +500,7 @@ async function main() {
   console.log(`✓ ${proyectos.length} proyectos escaneados: ${cont.pc} nuevos, ${cont.pa} actualizados.`);
   console.log(`✓ ${herr.size} herramientas: ${cont.hc} nuevas, ${cont.ha} actualizadas.`);
   if (huerfanos.length) console.log(`ℹ Notas sin carpeta en este escaneo (no se tocan): ${huerfanos.join(", ")}`);
+  if (omitidas.length) console.log(`⚠ Omitidas por no tener frontmatter (no se tocan): ${omitidas.join(", ")}`);
   if (cont.pc) console.log("→ Abre el Panel en Obsidian: los proyectos nuevos tienen la etiqueta `revisar`.");
 }
 

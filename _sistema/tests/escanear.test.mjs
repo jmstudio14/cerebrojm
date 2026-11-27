@@ -183,6 +183,45 @@ test("una nota con BOM UTF-8 se actualiza sin duplicar el frontmatter", () => {
   assert.match(t, /^escaneado: 2026-11-19$/m);
 });
 
+// AUD-001: prepara una nota de proyecto con un campo manual, la transforma y vuelve a escanear.
+const reescanearTras = (transformar) => {
+  const v = vaultNuevo();
+  escanearEn(v, madre, ["--hoy", "2026-11-18"]);
+  const f = path.join(v, "01 Proyectos", "app-web.md");
+  const antes = transformar(fs.readFileSync(f, "utf8").replace(/^estado: .*$/m, "estado: bloqueado"));
+  fs.writeFileSync(f, antes);
+  const salida = escanearEn(v, madre, ["--hoy", "2026-11-19"]);
+  return { antes, salida, despues: fs.readFileSync(f, "utf8") };
+};
+
+test("líneas en blanco o espacios antes del frontmatter no lo duplican", () => {
+  for (const inicio of ["\n", "\r\n\r\n", "  ", "\t\n  ", String.fromCharCode(0xfeff) + "\n"]) {
+    const { despues } = reescanearTras((t) => inicio + t);
+    const caso = JSON.stringify(inicio);
+    assert.match(despues, /^﻿?---\r?\n/, caso);
+    assert.equal(despues.match(/^tipo: proyecto\r?$/gm).length, 1, caso);
+    assert.equal(despues.match(/^escaneado: /gm).length, 1, caso);
+    assert.match(despues, /^estado: bloqueado\r?$/m, caso);
+    assert.match(despues, /^escaneado: 2026-11-19\r?$/m, caso);
+  }
+});
+
+test("un frontmatter vacío se rellena sin tragarse una línea --- del cuerpo", () => {
+  const cuerpo = "# Mía\n\ntexto\n\n---\n\nmás texto\n";
+  const { despues } = reescanearTras(() => `---\n---\n${cuerpo}`);
+  assert.match(despues, /^---\nrepo: /);
+  assert.ok(despues.includes(`\n---\n${cuerpo.trimEnd()}\n`), despues);
+});
+
+test("una nota sin frontmatter no se toca y se avisa de que se omite", () => {
+  for (const texto of ["# Solo cuerpo\n\n---\n\nfin\n", "---\nsin cierre\n", ""]) {
+    const { antes, despues, salida } = reescanearTras(() => texto);
+    assert.equal(despues, antes);
+    assert.match(salida, /Omitidas por no tener frontmatter \(no se tocan\): app-web/);
+    assert.match(salida, /proyectos escaneados: 0 nuevos, 0 actualizados/);
+  }
+});
+
 test("tres proyectos con el mismo nombre en carpetas madre con el mismo nombre no pisan la misma nota", () => {
   const raiz = fs.mkdtempSync(path.join(tmp, "madres-"));
   const madres = ["a", "b", "c"].map((x) => {

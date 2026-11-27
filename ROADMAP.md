@@ -218,7 +218,6 @@ Riesgo de datos, app inutilizable o sin red de seguridad.
 
 | Tarea | Origen |
 |---|---|
-| El escáner no reconoce el frontmatter tras una línea en blanco o espacios y pondría otro encima (deducido del código) | AUD-001, parcial |
 | App: un campo repetido en el frontmatter lanza un error sin capturar | Roadmap de la app |
 | App: la CI falla en GitHub (`e2e:app`) | Roadmap de la app |
 
@@ -496,3 +495,4 @@ Lo que sigue abierto está ordenado en *Pendiente priorizado*.
 - 2026-11-27: Fase 7 (Claude Code desde la app) abierta e implementada en `cerebrojm-app` por petición expresa, con fases anteriores sin cerrar. Verificado: tests de Rust, unitarios y de pantallas, y una prueba de la app real con el CLI real sobre un repo temporal. Al revisarlo se encontró que los ajustes del repo abierto podían ejecutar órdenes o desviar las peticiones; ahora se bloquea. **Sin probar:** preparar el PR contra GitHub y el rechazo de sesión por la API.
 - 2026-11-27: Claude Code desde la app documentado en `README.md`, `Guía rápida.md`, `TARGET-ARCHITECTURE.md` y los documentos de `cerebrojm-app`; corregida la frase que daba la pantalla de herramientas de la app por solo lectura. Solo documentación.
 - 2026-11-27: añadida la sección *Pendiente priorizado*, que reúne lo que falta de este roadmap, del de `cerebrojm-app` y del backlog en tres prioridades. Solo documentación.
+- 2026-11-27: AUD-001 cerrado. El escáner reconoce el frontmatter tras líneas en blanco o espacios (y los quita al reescribir), rellena uno vacío sin confundir un `---` del cuerpo, y ya no escribe en una nota que no empieza por frontmatter: la avisa como omitida. Tres pruebas nuevas en `escanear.test.mjs`, vistas fallar antes del cambio.

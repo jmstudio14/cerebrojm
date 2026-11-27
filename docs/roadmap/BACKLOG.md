@@ -6,7 +6,7 @@
 | ID | Estado | Nota |
 |---|---|---|
 | AUD-003, AUD-004, AUD-006, FEAT-002 | **Hecho** (2026-11-18) | ADR-0001 aceptado y fusionado en `main` (copia cifrada y zona personal fuera de Git) |
-| AUD-001 | **Parcial** (2026-11-20) | El escáner conserva el BOM y el final de línea y ya no duplica el frontmatter (test en `escanear.test.mjs`). Falta la línea en blanco o los espacios iniciales, y el modo *fail-safe* para notas sin frontmatter |
+| AUD-001 | **Hecho** (2026-11-27) | El escáner reconoce el frontmatter tras BOM, líneas en blanco o espacios, admite el vacío y omite sin tocar las notas que no empiezan por él (tests en `escanear.test.mjs`). Sin copia `.bak`: la cubre FEAT-002 |
 | AUD-010 | **Parcial** (2026-11-20) | Un `UNTIL` mal formado ya no rompe la agenda (se ignora el límite). Falta aislar cada evento con `try/catch` y avisar del número de eventos ignorados; `BYDAY` y `DTSTART` inválidos sin comprobar |
 | AUD-017 | **Parcial** (2026-11-20) | Las series `DAILY` saltan a la ventana pedida y ya no desaparecen por el tope de 5000 pasos. El resto de frecuencias conserva el tope |
 | AUD-014, AUD-015 | **Hecho** (2026-11-27) | `DURATION` y `RDATE` en el parser propio, sin esperar a FEAT-014 (tests en `agenda.test.js`) |
