@@ -227,10 +227,22 @@ function ponerBloque(cuerpo, bloque) {
   return cuerpo.trimEnd() + "\n\n" + nuevo + "\n";
 }
 
-function escribirSiCambia(f, contenido) {
-  if (leer(f) === contenido) return false;
-  escribirAtomico(f, contenido);
+// `original` es el texto del que sale `contenido` (sin él, la nota es nueva).
+function escribirSiCambia(f, contenido, original) {
+  if (contenido === original) return false;
+  escribirAtomico(f, contenido, { original });
   return true;
+}
+// Si la nota cambió mientras se procesaba, no se toca: se avisa y se sigue con el resto.
+function actualizarNota(f, actualizar, datos) {
+  const original = leer(f);
+  try { return escribirSiCambia(f, actualizar(original, datos), original); }
+  catch (e) {
+    if (e.code !== "ECAMBIO") throw e;
+    console.error(`✗ ${path.basename(f)}: ${e.message}`);
+    process.exitCode = 1;
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------- notas de proyecto
@@ -295,8 +307,8 @@ ${FIN}
 `;
 }
 
-function actualizarProyecto(f, p) {
-  const orig = partir(leer(f));
+function actualizarProyecto(texto, p) {
+  const orig = partir(texto);
   const { fm, cuerpo } = orig;
   let nfm = fm;
   nfm = ponerCampo(nfm, "repo", comillas(p.repo || leerCampo(fm, "repo")?.replace(/^"|"$/g, "") || ""));
@@ -350,8 +362,8 @@ ${FIN}
 `;
 }
 
-function actualizarHerramienta(f, h) {
-  const orig = partir(leer(f));
+function actualizarHerramienta(texto, h) {
+  const orig = partir(texto);
   const { fm, cuerpo } = orig;
   let nfm = ponerCampo(fm, "uso_en",`[${[...h.proyectos].sort().map((x) => comillas(`[[${x}]]`)).join(", ")}]`);
   if (h.origen && !(leerCampo(fm, "origen") || "").replace(/"/g, "")) nfm = ponerCampo(nfm, "origen", comillas(h.origen));
@@ -462,12 +474,12 @@ async function main() {
   const cont = { pc: 0, pa: 0, hc: 0, ha: 0 };
   for (const p of proyectos) {
     const f = path.join(DIR_PROY, `${p.nombre}.md`);
-    if (existe(f)) { if (escribirSiCambia(f, actualizarProyecto(f, p))) cont.pa++; }
+    if (existe(f)) { if (actualizarNota(f, actualizarProyecto, p)) cont.pa++; }
     else { escribirSiCambia(f, notaProyectoNueva(p)); cont.pc++; }
   }
   for (const h of herr.values()) {
     const f = path.join(DIR_HERR, `${h.nombre}.md`);
-    if (existe(f)) { if (escribirSiCambia(f, actualizarHerramienta(f, h))) cont.ha++; }
+    if (existe(f)) { if (actualizarNota(f, actualizarHerramienta, h)) cont.ha++; }
     else { escribirSiCambia(f, notaHerramientaNueva(h)); cont.hc++; }
   }
 

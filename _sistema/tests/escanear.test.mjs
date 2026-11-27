@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ESCANER = path.join(RAIZ, "_sistema", "scripts", "escanear.mjs");
@@ -233,6 +233,33 @@ test("dos paquetes con el mismo nombre final no comparten ficha, en cualquier or
     assert.match(r.stderr, /skills\.md/);
     assert.equal(fs.readFileSync(antigua, "utf8"), "escrita a mano\n");
   }
+});
+
+test("si una nota cambia mientras se escanea, no se pisa, se avisa, se sigue y sale con 1", () => {
+  const v = vaultNuevo();
+  escanearEn(v, madre, ["--hoy", "2026-11-18"]);
+  // Módulo precargado que edita la nota justo después de que el escáner la lea por primera vez.
+  const intruso = path.join(tmp, "intruso.mjs");
+  fs.writeFileSync(intruso, `
+import fs from "node:fs";
+const leer = fs.readFileSync;
+let hecho = false;
+fs.readFileSync = (f, ...a) => {
+  const r = leer(f, ...a);
+  if (!hecho && String(f) === process.env.NOTA_INTRUSA) { hecho = true; fs.appendFileSync(f, "editado durante el escaneo"); }
+  return r;
+};
+`);
+  const f = path.join(v, "01 Proyectos", "app-web.md");
+  const original = fs.readFileSync(f, "utf8");
+  const r = spawnSync(process.execPath, ["--import", pathToFileURL(intruso).href, ESCANER, "--vault", v, "--carpetas", madre, "--hoy", "2026-11-19"],
+    { encoding: "utf8", env: { ...process.env, NOTA_INTRUSA: f } });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /app-web\.md: la nota cambió/);
+  assert.equal(fs.readFileSync(f, "utf8"), original + "editado durante el escaneo");
+  const fichas = path.join(v, "05 Herramientas"); // se procesan después de los proyectos
+  assert.match(fs.readFileSync(path.join(fichas, fs.readdirSync(fichas)[0]), "utf8"), /^escaneado: 2026-11-19$/m);
+  assert.ok(!fs.existsSync(f + ".tmp"));
 });
 
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
