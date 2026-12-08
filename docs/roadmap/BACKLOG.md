@@ -7,7 +7,8 @@
 |---|---|---|
 | AUD-003, AUD-004, AUD-006, FEAT-002 | **Hecho** (2026-11-18) | ADR-0001 aceptado y fusionado en `main` (copia cifrada y zona personal fuera de Git) |
 | AUD-001 | **Hecho** (2026-11-27) | El escáner reconoce el frontmatter tras BOM, líneas en blanco o espacios, admite el vacío y omite sin tocar las notas que no empiezan por él (tests en `escanear.test.mjs`). Sin copia `.bak`: la cubre FEAT-002 |
-| AUD-010 | **Parcial** (2026-11-20) | Un `UNTIL` mal formado ya no rompe la agenda (se ignora el límite). Falta aislar cada evento con `try/catch` y avisar del número de eventos ignorados; `BYDAY` y `DTSTART` inválidos sin comprobar |
+| AUD-010 | **Hecho** (2026-12-08) | Un `UNTIL` mal formado se ignora (2026-11-20). Cada evento se procesa aparte: uno con `BYDAY` o `DTSTART` inválido, o sin `DTSTART`, se descarta y la agenda avisa «N eventos ignorados» (tests en `agenda.test.js`; render en Obsidian sin probar) |
+| AUD-011, 012, 013, 017, 018, 036 | **RED registrado** (2026-12-08) | Un test por defecto en `agenda.test.js`, marcado `todo` hasta decidir el motor (FEAT-014). Fallan por el motivo documentado |
 | AUD-017 | **Parcial** (2026-11-20) | Las series `DAILY` saltan a la ventana pedida y ya no desaparecen por el tope de 5000 pasos. El resto de frecuencias conserva el tope |
 | AUD-014, AUD-015 | **Hecho** (2026-11-27) | `DURATION` y `RDATE` en el parser propio, sin esperar a FEAT-014 (tests en `agenda.test.js`) |
 | AUD-025 | **Hecho** (2026-12-08) | Una carpeta que no se puede resolver (permiso denegado, bucle de enlaces) se avisa y se omite; el escaneo sigue (test en `escanear.test.mjs`) |

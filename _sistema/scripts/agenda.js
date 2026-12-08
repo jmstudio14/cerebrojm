@@ -123,7 +123,8 @@ function parsearICS(texto) {
         break;
     }
   }
-  return eventos.filter((e) => e.inicio);
+  // Un VEVENT sin DTSTART válido se queda: `ocurrencias` lo descarta y lo cuenta (AUD-010).
+  return eventos;
 }
 
 const DIAS_ICS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
@@ -168,6 +169,7 @@ function expandirRegla(ev, desde, hasta) {
   // Un UNTIL mal formado se ignora (la serie sigue): lanzar aquí rompería toda la agenda.
   const hastaRegla = r.UNTIL ? (parsearFecha({ params: {}, valor: r.UNTIL })?.fecha ?? null) : null;
   const byday = r.BYDAY ? r.BYDAY.split(",") : null;
+  if (byday?.some((b) => !/^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/.test(b))) throw new Error(`BYDAY no válido: ${r.BYDAY}`);
   const limite = hastaRegla && hastaRegla < hasta ? new Date(hastaRegla.getTime() + 1) : hasta;
 
   const out = [];
@@ -219,20 +221,29 @@ function expandirRegla(ev, desde, hasta) {
   return sinExcluidos(ev, out);
 }
 
-function ocurrencias(eventos, desde, hasta) {
+// AUD-010: un evento que no se puede leer se descarta sin tumbar el resto; `ignorados.n` cuenta cuántos.
+function ocurrencias(eventos, desde, hasta, ignorados = { n: 0 }) {
   const reemplazos = new Set(
     eventos.filter((e) => e.recurrenceId).map((e) => `${e.uid}|${e.recurrenceId.fecha.getTime()}`)
   );
   const res = [];
   for (const ev of eventos) {
     if (ev.estado === "CANCELLED") continue;
-    const dur = ev.fin ? ev.fin.fecha - ev.inicio.fecha : ev.duracionMs ?? (ev.inicio.todoElDia ? 86400000 : 0);
-    const inicios = ev.recurrenceId ? [ev.inicio.fecha] : expandir(ev, new Date(desde.getTime() - dur), hasta);
-    for (const ini of inicios) {
-      if (!ev.recurrenceId && (ev.rrule || ev.rdates.length) && reemplazos.has(`${ev.uid}|${ini.getTime()}`)) continue;
-      const fin = new Date(ini.getTime() + (ev.periodos?.get(ini.getTime()) ?? dur));
-      const solapa = ev.inicio.todoElDia ? fin > desde && ini < hasta : (fin > desde || ini >= desde) && ini < hasta;
-      if (solapa) res.push({ titulo: ev.titulo || "(sin título)", lugar: ev.lugar, inicio: ini, fin, todoElDia: ev.inicio.todoElDia });
+    try {
+      if (!ev.inicio) throw new Error("sin DTSTART válido");
+      const propias = [];
+      const dur = ev.fin ? ev.fin.fecha - ev.inicio.fecha : ev.duracionMs ?? (ev.inicio.todoElDia ? 86400000 : 0);
+      const inicios = ev.recurrenceId ? [ev.inicio.fecha] : expandir(ev, new Date(desde.getTime() - dur), hasta);
+      for (const ini of inicios) {
+        if (!ev.recurrenceId && (ev.rrule || ev.rdates.length) && reemplazos.has(`${ev.uid}|${ini.getTime()}`)) continue;
+        const fin = new Date(ini.getTime() + (ev.periodos?.get(ini.getTime()) ?? dur));
+        if (Number.isNaN(fin.getTime())) throw new Error("fecha no válida");
+        const solapa = ev.inicio.todoElDia ? fin > desde && ini < hasta : (fin > desde || ini >= desde) && ini < hasta;
+        if (solapa) propias.push({ titulo: ev.titulo || "(sin título)", lugar: ev.lugar, inicio: ini, fin, todoElDia: ev.inicio.todoElDia });
+      }
+      res.push(...propias);
+    } catch (e) {
+      ignorados.n++;
     }
   }
   return res.sort((a, b) => a.inicio - b.inicio);
@@ -285,6 +296,7 @@ if (typeof dv !== "undefined") {
     // 1) URLs iCal desde la config local de Full Calendar
     const items = [];
     const avisos = [];
+    const ignorados = { n: 0 };
     let fuentes = [];
     let textoCfg = null;
     let cfgIlegible = false;
@@ -322,8 +334,11 @@ if (typeof dv !== "undefined") {
         }
       }
       if (texto) {
-        for (const o of ocurrencias(parsearICS(texto), hoy, hasta)) items.push({ ...o, color: f.color, tipo: "evento" });
+        for (const o of ocurrencias(parsearICS(texto), hoy, hasta, ignorados)) items.push({ ...o, color: f.color, tipo: "evento" });
       }
+    }
+    if (ignorados.n) {
+      avisos.push(`> [!warning] ${ignorados.n} ${ignorados.n === 1 ? "evento ignorado" : "eventos ignorados"}: el calendario tiene datos que no se pueden leer. El resto se muestra.`);
     }
     // Mientras se descargaba, otra ejecución ha tomado el bloque: pinta ella.
     if (dv.container.cerebroTurno !== turno) return;

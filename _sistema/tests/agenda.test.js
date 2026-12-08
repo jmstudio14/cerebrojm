@@ -101,6 +101,28 @@ test("una serie DAILY de hace más de 5000 días sigue apareciendo", () => {
   assert.deepEqual(dias(ics, new Date(2026, 10, 18), new Date(2026, 10, 21)), ["2026-11-18", "2026-11-19", "2026-11-20"]);
 });
 
+// --- AUD-010: un evento roto se descarta solo y se cuenta; el resto se muestra ---
+const conRoto = (...roto) => [evento("DTSTART:20261118T100000Z"), ["BEGIN:VEVENT", "UID:roto@test", "SUMMARY:Roto", ...roto, "END:VEVENT"].join("\r\n")].join("\r\n");
+
+for (const [caso, lineas] of [
+  ["BYDAY inválido en MONTHLY", ["DTSTART:20261118T100000Z", "RRULE:FREQ=MONTHLY;BYDAY=XX"]],
+  ["BYDAY inválido en WEEKLY", ["DTSTART:20261118T100000Z", "RRULE:FREQ=WEEKLY;BYDAY=ZZ"]],
+  ["DTSTART inválido", ["DTSTART:MAÑANA", "RRULE:FREQ=DAILY"]],
+  ["sin DTSTART", ["DTEND:20261118T110000Z"]],
+]) {
+  test(`AUD-010: ${caso} se ignora, se cuenta y no tumba el resto`, () => {
+    const ignorados = { n: 0 };
+    const res = ocurrencias(parsearICS(conRoto(...lineas)), new Date(2026, 10, 16), new Date(2026, 10, 30), ignorados);
+    assert.deepEqual(res.map((o) => o.titulo), ["Prueba"]);
+    assert.ok(res.every((o) => !Number.isNaN(o.inicio.getTime()) && !Number.isNaN(o.fin.getTime())));
+    assert.equal(ignorados.n, 1);
+  });
+}
+
+test("AUD-010: sin contador, ocurrencias sigue funcionando", () => {
+  assert.deepEqual(ocurrencias(parsearICS(conRoto("DTSTART:20261118T100000Z", "RRULE:FREQ=MONTHLY;BYDAY=XX")), new Date(2026, 10, 16), new Date(2026, 10, 30)).map((o) => o.titulo), ["Prueba"]);
+});
+
 // --- DURATION y RDATE: mismo comportamiento que el lector de la app (cerebrojm-app) ---
 const tramos = (ics, desde = new Date(2026, 10, 16), hasta = new Date(2026, 11, 16)) =>
   ocurrencias(parsearICS(ics), desde, hasta).map((o) => `${o.inicio.toISOString()}/${o.fin.toISOString()}`);
@@ -204,4 +226,85 @@ test("al repetirse el bloque con la descarga pendiente, la agenda se pinta una v
 
   assert.deepEqual(enBloque, ["Hoy", "📅 Todo el día · **Prueba**"]);
   assert.deepEqual(enOtro, ["Hoy", "📅 Todo el día · **Prueba**"]);
+});
+
+test("AUD-010: el render avisa de cuántos eventos se ignoraron y muestra el resto", async (t) => {
+  const previas = ["requestUrl", "localStorage"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  t.after(() => previas.forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k])));
+  const hoy = new Date();
+  const dia = `${hoy.getFullYear()}${String(hoy.getMonth() + 1).padStart(2, "0")}${String(hoy.getDate()).padStart(2, "0")}`;
+  const texto = conRoto(`DTSTART;VALUE=DATE:${dia}`, "RRULE:FREQ=MONTHLY;BYDAY=XX").replace("DTSTART:20261118T100000Z", `DTSTART;VALUE=DATE:${dia}`);
+  Object.defineProperty(globalThis, "requestUrl", { configurable: true, value: async () => ({ text: texto }) });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem: () => {} } });
+
+  const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "agenda.js"), "utf8");
+  const ejecutar = Object.getPrototypeOf(async () => {}).constructor("dv", "input", script);
+  const salida = [];
+  await ejecutar({
+    container: {},
+    app: { vault: { adapter: { read: async () => JSON.stringify({ calendarSources: [{ type: "ical", url: "https://ejemplo.test/a.ics" }] }) } } },
+    pages: () => ({ where: () => [] }),
+    paragraph: (x) => salida.push(x),
+    header: (_, x) => salida.push(x),
+    list: (xs) => salida.push(...xs),
+  }, { dias: 1 });
+
+  assert.ok(salida.some((x) => /1 evento ignorado/.test(x)), salida.join("\n"));
+  assert.ok(salida.includes("📅 Todo el día · **Prueba**"), salida.join("\n"));
+});
+
+// --- RED pendientes de FEAT-014 (ADR-0002): fallan con el lector propio y se ejecutan como `todo`. ---
+// Cuando se elija el motor, se quita `todo` del caso que pase a estar corregido.
+const pendiente = (aud) => ({ todo: `${aud}: pendiente del motor iCalendar (FEAT-014)` });
+
+test("AUD-011: una serie con TZID de Nueva York sigue su hora local, no la del equipo", pendiente("AUD-011"), () => {
+  const ics = evento("DTSTART;TZID=America/New_York:20261019T090000", "RRULE:FREQ=WEEKLY;COUNT=4");
+  const horas = ocurrencias(parsearICS(ics), new Date(2026, 9, 19), new Date(2026, 10, 16)).map((o) => o.inicio.toISOString());
+  // Europa cambia de hora el 25-oct y Nueva York el 1-nov: entre medias, 09:00 en NY siguen siendo las 13:00Z.
+  assert.deepEqual(horas, ["2026-10-19T13:00:00.000Z", "2026-10-26T13:00:00.000Z", "2026-11-02T14:00:00.000Z", "2026-11-09T14:00:00.000Z"]);
+});
+
+test("AUD-012: BYSETPOS con varios BYDAY da una ocurrencia al mes", pendiente("AUD-012"), () => {
+  const laborables = (pos) => dias(evento("DTSTART:20261030T090000Z", `RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=${pos}`), new Date(2026, 10, 1), new Date(2027, 0, 1));
+  assert.deepEqual(laborables(-1), ["2026-11-30", "2026-12-31"], "último laborable");
+  assert.deepEqual(laborables(1), ["2026-11-02", "2026-12-01"], "primer laborable");
+  assert.deepEqual(laborables(2), ["2026-11-03", "2026-12-02"], "segundo laborable");
+});
+
+test("AUD-013: DAILY respeta BYDAY", pendiente("AUD-013"), () => {
+  const ics = evento("DTSTART:20261116T090000Z", "RRULE:FREQ=DAILY;BYDAY=MO,WE,FR");
+  assert.deepEqual(dias(ics, new Date(2026, 10, 16), new Date(2026, 10, 23)), ["2026-11-16", "2026-11-18", "2026-11-20"]);
+});
+
+test("AUD-017: una serie WEEKLY de hace más de 5000 semanas sigue apareciendo", pendiente("AUD-017"), () => {
+  const ics = evento("DTSTART:19000101T120000Z", "RRULE:FREQ=WEEKLY;BYDAY=MO");
+  assert.deepEqual(dias(ics, new Date(2026, 10, 16), new Date(2026, 10, 23)), ["2026-11-16"]);
+});
+
+test("AUD-018: YEARLY con BYMONTH y BYDAY (último domingo de marzo)", pendiente("AUD-018"), () => {
+  const ics = evento("DTSTART:20260329T090000Z", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU");
+  assert.deepEqual(dias(ics, new Date(2027, 0, 1), new Date(2029, 0, 1)), ["2027-03-28", "2028-03-26"]);
+});
+
+test("AUD-036: un evento de varios días aparece en cada día que ocupa", pendiente("AUD-036"), async (t) => {
+  const previas = ["requestUrl", "localStorage"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  t.after(() => previas.forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k])));
+  const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const fin = new Date(hoy); fin.setDate(fin.getDate() + 3);
+  const texto = evento(`DTSTART;VALUE=DATE:${fmt(hoy)}`, `DTEND;VALUE=DATE:${fmt(fin)}`);
+  Object.defineProperty(globalThis, "requestUrl", { configurable: true, value: async () => ({ text: texto }) });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem: () => {} } });
+  const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "agenda.js"), "utf8");
+  const ejecutar = Object.getPrototypeOf(async () => {}).constructor("dv", "input", script);
+  const salida = [];
+  await ejecutar({
+    container: {},
+    app: { vault: { adapter: { read: async () => JSON.stringify({ calendarSources: [{ type: "ical", url: "https://ejemplo.test/a.ics" }] }) } } },
+    pages: () => ({ where: () => [] }),
+    paragraph: (x) => salida.push(x),
+    header: (_, x) => salida.push(x),
+    list: (xs) => salida.push(...xs),
+  }, { dias: 3 });
+  assert.equal(salida.filter((x) => x === "📅 Todo el día · **Prueba**").length, 3, salida.join("\n"));
 });
