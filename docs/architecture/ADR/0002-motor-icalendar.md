@@ -2,7 +2,7 @@
 
 - **Estado:** **Aceptada** (2026-11-26), tal como se propone: primero el spike y el motor se elige según su resultado; pendiente en FEAT-014 (Fase 1 congelada).
 - **Nota (2026-11-27):** por decisión del usuario, `DURATION` y `RDATE` (AUD-014 y AUD-015) se portan ya al parser propio desde `cerebrojm-app`. El spike FEAT-014 sigue pendiente; si se adopta `ical.js`, ese código se sustituye.
-- **Nota (2026-12-08):** spike hecho en Node y en Obsidian (ver «Resultado del spike»). Propuesta: mantener el lector propio; pendiente de aprobación del usuario.
+- **Decisión (2026-12-08):** spike hecho en Node y en Obsidian (ver «Resultado del spike»). El usuario aprueba **mantener el lector propio** como decisión mantenida, no temporal. ical.js y la nota del spike se retiran del repo; quedan en el historial de Git.
 - **Fecha:** 2026-11-18
 - **Relacionado:** AUD-010 a AUD-018, AUD-036
 
@@ -72,16 +72,16 @@ Obsidian para escritorio con el vault real, abierto por depuración remota con `
 
   Coinciden en el resultado. ical.js tarda unas 6 veces más, porque recorre cada serie desde su inicio. Con un calendario personal típico (decenas de series) la diferencia sería de milisegundos; con años de series largas se nota en el render del Panel.
 
-### Propuesta de decisión (pendiente de aprobar)
+### Decisión (aprobada el 2026-12-08)
 
 **Mantener el lector propio y corregir los defectos uno a uno con TDD** (opción 3 de la decisión propuesta):
 
 - ical.js carga en DataviewJS, pero solo corrige 4 defectos (AUD-012, 013, 017, 018). Además, introduce regresiones de tolerancia y `RDATE`, y es unas 6 veces más lento con series largas.
 - AUD-011 depende de un `VTIMEZONE` que el feed real todavía no ha mostrado; el lector propio ya tiene `desfaseZona` con `Intl`, que no necesita `VTIMEZONE`.
 - AUD-036 es del render y hay que corregirlo con cualquier motor.
-- Si se aprueba, `_sistema/vendor/` y la nota del spike se retiran (con confirmación) y la decisión queda como mantenida, no temporal.
+- `_sistema/vendor/` y la nota del spike se retiran. AUD-011, 012, 013, 017, 018 y 036 se corrigen en el lector propio con sus tests RED.
 
 ## Consecuencias
 
-- Incluir el archivo añade 91,7 KB al repo.
+- No se añade ninguna dependencia. El repo no incluye ical.js.
 - AUD-010 (caída completa) debe arreglarse **antes** y de forma independiente, porque es barato y P1.

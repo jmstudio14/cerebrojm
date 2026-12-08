@@ -55,7 +55,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 |---|---|---|---|---|
 | CON-01 | Esquema único de metadatos | Implementada y probada (2026-12-08) | Abrir el Diagnóstico en Obsidian y comprobar las filas de proyectos y herramientas | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
 | CON-02 | Modelo temporal | Implementada y probada en el vault (2026-12-08) | Ver el Panel en Obsidian y añadir «sin actividad» a `cerebrojm-app` | El Panel distingue última actividad, última revisión y último push |
-| CON-03 | Motor de calendario | AUD-010 hecho; RED de las recurrencias registrados; spike FEAT-014 hecho en Node y Obsidian (2026-12-08) | Aprobar la propuesta de ADR-0002 (mantener el lector propio) y corregir AUD-011..018 y 036 | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
+| CON-03 | Motor de calendario | AUD-010 hecho; spike FEAT-014 hecho y motor decidido: lector propio (2026-12-08) | Corregir AUD-011, 012, 013, 017, 018 y 036 en el lector propio | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
 | CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
 | CON-05 | Diagnóstico de `repos.mjs` | Sin implementar | Añadir el estado de la tarea programada y su última ejecución | El Diagnóstico informa de un fallo real sin dar un resultado falso |
 | CON-06 | CI | Verificada (2026-12-08) | Ninguno; escaneo de secretos opcional sin decidir | La CI usa el menor permiso necesario y el workflow es reproducible |
@@ -216,7 +216,7 @@ Cada elemento conserva su identificador técnico; este roadmap muestra solo la s
 |---|---|---|
 | Resolver el modelo temporal | Probada; falta Obsidian y la app | `ultima_actividad` en escáner, Panel y `estado.mjs` |
 | Resolver el esquema único | Probada; falta verlo en Obsidian | `_sistema/esquema.json` y `esquema.test.mjs` |
-| Resolver el motor iCalendar | Parcial | AUD-010 hecho; 6 tests `todo` esperan al spike FEAT-014 |
+| Resolver el motor iCalendar | Parcial | AUD-010 hecho; motor decidido (lector propio, ADR-0002); 6 tests `todo` por corregir |
 | Completar la restauración real | Pendiente | simulacro de Windows documentado |
 | Endurecer la CI | Hecho | permisos de solo lectura, acciones por SHA y CI verde en las 4 combinaciones |
 
@@ -269,6 +269,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: la agenda aísla cada evento: uno roto se descarta y se avisa «N eventos ignorados» (AUD-010). Los defectos de recurrencia AUD-011, 012, 013, 017, 018 y 036 tienen su test RED, marcado `todo` hasta el spike FEAT-014.
 - 2026-12-08: spike FEAT-014. ical.js 2.2.1 incluido en `_sistema/vendor/` (91,7 KB, MPL-2.0). En Node corrige AUD-012, 013, 017 y 018; AUD-011 depende de que el feed traiga `VTIMEZONE`, y tiene regresiones de tolerancia y `RDATE` (ADR-0002). La nota `_sistema/Spike FEAT-014.md` mide el resultado en Obsidian.
 - 2026-12-08: spike FEAT-014 en Obsidian. ical.js carga en DataviewJS (43,6 ms). El calendario real llega vacío (0 eventos), así que la comparación se hizo con 1000 eventos sintéticos: mismas 4750 ocurrencias, 358 ms el lector propio frente a 2062 ms ical.js. Propuesta en ADR-0002: mantener el lector propio.
+- 2026-12-08: decisión del motor (ADR-0002): se mantiene el lector propio. ical.js y la nota del spike se retiran del repo.
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).
