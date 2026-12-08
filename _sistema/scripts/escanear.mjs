@@ -434,12 +434,14 @@ async function main() {
       if (real === vaultReal) continue; // no escanear el propio vault
       const ultimo = git(dir, "log", "-1", "--format=%cs") || fechaArchivoMasReciente(dir);
       // Mismo nombre en dos carpetas madre: se distingue con el nombre de la madre.
+      // Sin distinguir mayúsculas: en Windows `App.md` y `app.md` son el mismo archivo.
+      const ocupado = (x) => proyectos.some((q) => q.nombre.toLowerCase() === x.toLowerCase());
       let nombre = nombreNota(n);
-      if (proyectos.some((q) => q.nombre === nombre)) {
+      if (ocupado(nombre)) {
         const madreNombre = path.basename(path.resolve(madre));
         nombre = nombreNota(`${n} (${madreNombre})`);
         // Dos carpetas madre con el mismo nombre (en discos distintos) seguirían chocando.
-        for (let i = 2; proyectos.some((q) => q.nombre === nombre); i++) nombre = nombreNota(`${n} (${madreNombre} ${i})`);
+        for (let i = 2; ocupado(nombre); i++) nombre = nombreNota(`${n} (${madreNombre} ${i})`);
       }
       proyectos.push({
         nombre, ruta: path.resolve(dir),

@@ -11,6 +11,7 @@
 | AUD-017 | **Parcial** (2026-11-20) | Las series `DAILY` saltan a la ventana pedida y ya no desaparecen por el tope de 5000 pasos. El resto de frecuencias conserva el tope |
 | AUD-014, AUD-015 | **Hecho** (2026-11-27) | `DURATION` y `RDATE` en el parser propio, sin esperar a FEAT-014 (tests en `agenda.test.js`) |
 | AUD-025 | **Hecho** (2026-12-08) | Una carpeta que no se puede resolver (permiso denegado, bucle de enlaces) se avisa y se omite; el escaneo sigue (test en `escanear.test.mjs`) |
+| AUD-023 | **Hecho** (2026-12-08) | Los nombres de proyecto se comparan sin distinguir mayúsculas: `App` y `app` dan dos notas también en Windows (test en `escanear.test.mjs`, en la matriz Ubuntu y Windows de la CI) |
 | AUD-024 | **Hecho** (2026-11-20) | «Hoy» en fecha local en `escanear.mjs` y `estado.mjs` (tests con `TZ` UTC+14 y UTC-11) |
 | AUD-029 | **Hecho** (2026-11-20) | La plantilla de revisión usa 14 días, como el Panel y `estado.mjs` |
 | FEAT-003 | **Hecho de otra forma** (2026-11-19) | `repos.mjs` guarda `ultimo_push` e `issues_abiertos` en el frontmatter; sin releases ni estado de la CI |

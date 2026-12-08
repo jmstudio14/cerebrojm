@@ -236,6 +236,18 @@ test("tres proyectos con el mismo nombre en carpetas madre con el mismo nombre n
   assert.deepEqual(rutas, ["app (proyectos 2).md", "app (proyectos).md", "app.md"]);
 });
 
+test("dos proyectos que solo difieren en mayúsculas no comparten nota (Windows no las distingue)", () => {
+  const raiz = fs.mkdtempSync(path.join(tmp, "mayusculas-"));
+  const madres = [["uno", "App"], ["dos", "app"]].map(([m, n]) => {
+    fs.mkdirSync(path.join(raiz, m, n), { recursive: true });
+    fs.writeFileSync(path.join(raiz, m, n, "main.py"), "print(1)\n");
+    return path.join(raiz, m);
+  });
+  const v = vaultNuevo();
+  assert.match(escanearEn(v, madres.join(";")), /2 proyectos escaneados: 2 nuevos/);
+  assert.deepEqual(fs.readdirSync(path.join(v, "01 Proyectos")).sort(), ["App.md", "app (dos).md"]);
+});
+
 test("una carpeta sin stack ni repositorio se registra como proyecto personal", () => {
   const m = fs.mkdtempSync(path.join(tmp, "personal-"));
   fs.mkdirSync(path.join(m, "reforma-casa"));
