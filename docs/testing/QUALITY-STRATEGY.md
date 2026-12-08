@@ -10,7 +10,7 @@
 
 **Lección:** el escáner tiene un 95 % de cobertura y aun así tiene tres defectos reproducibles (AUD-001, 002, 020). **La cobertura no se usará como objetivo.** El objetivo es que **cada requisito y cada defecto tengan un test que fallaría si se rompe**.
 
-**Estado actual (2026-11-25):** 82 pruebas en 8 archivos de `_sistema/tests/`, todas en verde en Windows. La CI ejecuta `node --test "_sistema/tests/*.test.*"` y `validar-vault.mjs` en Ubuntu y Windows con Node 22 y 24.
+**Estado actual (2026-12-08):** 136 pruebas en 12 archivos de `_sistema/tests/`, todas en verde. La CI ejecuta `node --test "_sistema/tests/*.test.*"` y `validar-vault.mjs` en Ubuntu y Windows con Node 22 y 24.
 
 ## 2. Ciclo TDD obligatorio
 
@@ -71,7 +71,7 @@ Lista de comprobación manual, que se firma en el PR correspondiente:
 - [ ] `escanear.bat` con doble clic: la primera ejecución pregunta las carpetas y las guarda.
 - [ ] Rutas con espacios, acentos y unidades distintas (C:, D:).
 - [ ] Node no instalado o con versión menor de 22 → mensaje claro (AUD-032).
-- [ ] `respaldar.bat` y `restaurar.bat` (FEAT-002).
+- [ ] `respaldar.bat` y `restaurar.bat` (FEAT-002): [simulacro de restauración](SIMULACRO-RESTAURACION.md).
 
 **Agente (FEAT-004), en un repo de prueba**
 - [ ] `/fase` cita el `CLAUDE.md` y el `ROADMAP.md` del repo de destino.
@@ -111,3 +111,34 @@ jobs:
 ```
 
 *La ejecución de `node --test` sobre una carpeta debe verificarse en Node 22: en esta auditoría, `node --test _sistema/tests/` falló con "Cannot find module". Por eso la CI actual pasa archivos concretos.*
+
+## 8. Matriz criterio → evidencia (CON-07)
+
+Actualizada el 2026-12-08. Cada criterio de cierre de `ROADMAP.md` con la prueba que lo cubre, el registro manual con fecha y lo que falta. Un criterio solo pasa a «Verificada» o «Cerrada» con evidencia en esta tabla. Lo que depende de la zona personal (`01 Proyectos/` a `05 Herramientas/`) no se ha consultado y figura como «por confirmar».
+
+### Bloqueadores de consolidación
+
+| ID | Evidencia automatizada | Registro manual | Falta |
+|---|---|---|---|
+| CON-01 Esquema único | `esquema.test.mjs` (6), `validar-vault.test.mjs` (11), `vistas.test.mjs` (1) | 2026-12-08: Diagnóstico abierto en Obsidian; ninguna fila de esquema ni de frontmatter en ❌ | — |
+| CON-02 Modelo temporal | `escanear.test.mjs` (24, incluye FEAT-001), `estado.test.mjs` (10) | 2026-12-08: el Panel renderiza en Obsidian sin errores de Dataview | Ver la alerta «sin actividad» con un proyecto real; mostrarla en `cerebrojm-app` |
+| CON-03 Motor de calendario | `agenda.test.js` (38); comparación con ical.js en 2366 reglas aleatorias (2026-12-08, sin versionar, resultado en ADR-0002) | 2026-12-08: el Panel renderiza la agenda sin errores; el calendario real llega vacío | La agenda con un calendario que tenga eventos, comparada con Google Calendar |
+| CON-04 Copia y restauración | `respaldo.test.mjs` (17) | 2026-12-08: el procedimiento del [simulacro](SIMULACRO-RESTAURACION.md) se ejecutó con Node sobre un vault sintético (todos los pasos como se esperaba; la sintaxis PowerShell del paso 3 no se ejecutó) | El simulacro con la copia real, con su fila en el registro |
+| CON-05 Diagnóstico de `repos.mjs` | `repos.test.mjs` (15, 4 de CON-05) | 2026-12-08: `repos.mjs` real y fila «✅ hoy, sin errores» en Obsidian. Los estados de fallo, antiguo e ilegible se probaron en Node con el bloque del Diagnóstico | Ver en Obsidian un fallo real |
+| CON-06 CI | La propia CI: Ubuntu y Windows, Node 22 y 24 | 2026-12-08: CI en verde en las 4 combinaciones | — |
+| CON-07 Evidencia de fases | — | 2026-12-08: esta tabla | Mantenerla al cambiar el estado de un criterio |
+| CON-08 Fuente del roadmap | — | 2026-12-08: `ROADMAP.md` operativo; informe en `docs/audit/INFORME-2026-12-08.md` | — |
+| CON-09 Privacidad e historial | `coherencia.test.mjs` (4: zona personal ignorada, nada personal versionado) | — | Decidir sobre el repositorio antiguo (AUD-005) o aceptar el riesgo por escrito en ADR-0001 |
+
+### Fases
+
+| Fase | Evidencia automatizada | Registro manual | Falta |
+|---|---|---|---|
+| 0 · Base | Suite completa y CI | 2026-11-18: cerrada (registro de `ROADMAP.md`) | — |
+| 1 · Adopción | — (son criterios de uso) | 2026-11-26: cerrada por registro | Por confirmar: dos revisiones semanales, 3-4 proyectos activos como máximo, ninguna etiqueta `revisar` pendiente |
+| 2 · Agente de proyectos | — | — | Una fase real gestionada en repos distintos durante dos semanas |
+| 3 · Interfaz de escritorio | En `cerebrojm-app`, fuera de este repo | — | Uso diario durante dos semanas sin pérdida de datos ni conflictos de Git |
+| 4 · Estado de repos | `repos.test.mjs` (15) | 2026-12-08: ejecución real correcta y visible en el Diagnóstico | Una semana de actualización diaria sin conflictos ni cambios fuera de los dos campos |
+| 5 · Proyectos personales y creativos | `plantilla-preguntas.test.mjs` (alta de un proyecto desde la plantilla) | — | Por confirmar: todo proyecto en marcha con nota y próxima acción real |
+| 6 · Móvil | — | — | Una idea capturada en el móvil que llega al PC y entra en una revisión |
+| 7 · Claude Code desde la app | En `cerebrojm-app`, fuera de este repo | — | Un PR en borrador real creado desde la app, revisado y fusionado por el usuario |

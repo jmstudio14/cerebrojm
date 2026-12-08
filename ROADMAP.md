@@ -56,10 +56,10 @@ Estos elementos tienen prioridad sobre nuevas fases.
 | CON-01 | Esquema único de metadatos | Implementada y probada (2026-12-08) | Abrir el Diagnóstico en Obsidian y comprobar las filas de proyectos y herramientas | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
 | CON-02 | Modelo temporal | Implementada y probada en el vault (2026-12-08) | Ver el Panel en Obsidian y añadir «sin actividad» a `cerebrojm-app` | El Panel distingue última actividad, última revisión y último push |
 | CON-03 | Motor de calendario | Implementada y probada: motor propio (ADR-0002) con AUD-010 a 018 y 036 corregidos (2026-12-08) | Ver la agenda del Panel en Obsidian con un calendario que tenga eventos | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
-| CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
+| CON-04 | Copia y restauración | Implementada y probada localmente; procedimiento del simulacro probado con un vault sintético (2026-12-08) | Hacer el [simulacro real](docs/testing/SIMULACRO-RESTAURACION.md) con la copia real y anotar su fila | La restauración reproduce los archivos sin perder cambios posteriores |
 | CON-05 | Diagnóstico de `repos.mjs` | Implementada y probada (2026-12-08) | Ver la fila «Estado de repos» del Diagnóstico en Obsidian tras ejecutar `repos.bat` | El Diagnóstico informa de un fallo real sin dar un resultado falso |
 | CON-06 | CI | Verificada (2026-12-08) | Ninguno; escaneo de secretos opcional sin decidir | La CI usa el menor permiso necesario y el workflow es reproducible |
-| CON-07 | Evidencia de fases | Dispersa | Asociar cada criterio abierto con una prueba o registro | Cada fase cerrada tiene una prueba y una fecha verificables |
+| CON-07 | Evidencia de fases | Implementada (2026-12-08): [matriz criterio → evidencia](docs/testing/QUALITY-STRATEGY.md#8-matriz-criterio--evidencia-con-07) | Mantenerla al cambiar el estado de un criterio | Cada fase cerrada tiene una prueba y una fecha verificables |
 | CON-08 | Fuente del roadmap | Aprobada como mejora | Mantener este documento como estado operativo | Los documentos históricos no contradicen el estado actual |
 | CON-09 | Privacidad e historial antiguo | Implementada, riesgo aceptado | Completar o formalizar la decisión sobre el repositorio antiguo | No quedan referencias personales accesibles o el riesgo se acepta por escrito |
 
@@ -217,7 +217,7 @@ Cada elemento conserva su identificador técnico; este roadmap muestra solo la s
 | Resolver el modelo temporal | Probada; falta Obsidian y la app | `ultima_actividad` en escáner, Panel y `estado.mjs` |
 | Resolver el esquema único | Probada; falta verlo en Obsidian | `_sistema/esquema.json` y `esquema.test.mjs` |
 | Resolver el motor iCalendar | Hecho | Lector propio (ADR-0002); AUD-010 a 018 y 036 corregidos con tests |
-| Completar la restauración real | Pendiente | simulacro de Windows documentado |
+| Completar la restauración real | Procedimiento listo | [simulacro](docs/testing/SIMULACRO-RESTAURACION.md) pendiente con la copia real |
 | Endurecer la CI | Hecho | permisos de solo lectura, acciones por SHA y CI verde en las 4 combinaciones |
 
 ### Prioridad media
@@ -272,6 +272,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: decisión del motor (ADR-0002): se mantiene el lector propio. ical.js y la nota del spike se retiran del repo.
 - 2026-12-08: la agenda calcula cada serie en la hora de pared de su zona y soporta `BYSETPOS`, `BYDAY` en `DAILY` y `BYMONTH` en `YEARLY`; las series antiguas ya no desaparecen y un evento de varios días sale en cada día (AUD-011, 012, 013, 017, 018, 036, AUD-028). Es unas 3,7 veces más rápida con 1000 eventos.
 - 2026-12-08: `repos.mjs` guarda cada ejecución (hora, resultado y causa del fallo, también sin sesión de `gh`) en `_sistema/config/repos.local.json`, y el Diagnóstico la muestra en «Estado de repos» (CON-05).
+- 2026-12-08: matriz criterio → evidencia en QUALITY-STRATEGY (CON-07) y procedimiento del simulacro de restauración en `docs/testing/SIMULACRO-RESTAURACION.md`, probado con Node sobre un vault sintético (CON-04, pendiente el simulacro real).
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).
