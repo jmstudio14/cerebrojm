@@ -1,14 +1,14 @@
 {
   "proyecto": {
     "obligatorios": ["tipo", "categoria", "estado", "prioridad", "progreso", "ultima_revision", "proxima_accion"],
-    "pueden_estar_vacios": ["proxima_accion"],
+    "pueden_estar_vacios": ["proxima_accion", "ultima_revision"],
     "valores": {
       "categoria": ["codigo", "personal", "creativo"],
       "estado": ["idea", "activo", "pausado", "bloqueado", "completado", "archivado"],
       "prioridad": ["alta", "media", "baja"]
     },
     "rangos": { "progreso": [0, 100] },
-    "fechas": ["inicio", "fecha_limite", "ultima_revision", "ultimo_push", "ultimo_commit", "escaneado"]
+    "fechas": ["inicio", "fecha_limite", "ultima_revision", "ultima_actividad", "ultimo_push", "ultimo_commit", "escaneado"]
   },
   "herramienta": {
     "obligatorios": ["clase", "uso"],
@@ -19,5 +19,5 @@
     },
     "rangos": { "valoracion": [1, 5] }
   },
-  "umbrales_dias": { "estancado": 14, "sin_push": 30, "limite_cercano": 14 }
+  "umbrales_dias": { "estancado": 14, "sin_actividad": 30, "sin_push": 30, "limite_cercano": 14 }
 }

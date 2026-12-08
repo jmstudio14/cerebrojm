@@ -349,4 +349,61 @@ test("al terminar valida las notas del vault y muestra los errores", () => {
   assert.match(r.stdout + r.stderr, /a-mano\.md: `estado: inventado` no es válido/);
 });
 
+// ---------- FEAT-001 · Modelo temporal (ADR-0005) ----------
+const fechaHora = (txt) => { fs.mkdirSync(path.dirname(txt[0]), { recursive: true }); fs.writeFileSync(txt[0], "x\n"); fs.utimesSync(txt[0], txt[1], txt[1]); };
+const dia = (m, d) => new Date(2026, m - 1, d, 12); // mediodía local: la fecha no depende de la zona
+const campo = (texto, k) => texto.match(new RegExp(`^${k}:(.*)$`, "m"))?.[1].trim();
+
+test("un cambio sin commit o un archivo nuevo actualizan ultima_actividad; ultimo_commit sigue siendo el del commit", () => {
+  const m = fs.mkdtempSync(path.join(tmp, "actividad-"));
+  const repo = path.join(m, "con-cambios");
+  fechaHora([path.join(repo, "a.txt"), dia(10, 1)]);
+  gitEn(repo, "init", "-q");
+  gitEn(repo, "add", ".");
+  execFileSync("git", ["-C", repo, "-c", "user.name=T", "-c", "user.email=t@e.com", "commit", "-q", "-m", "x"],
+    { env: { ...process.env, GIT_AUTHOR_DATE: "2026-10-01T12:00:00", GIT_COMMITTER_DATE: "2026-10-01T12:00:00" }, stdio: "ignore" });
+  fechaHora([path.join(repo, "a.txt"), dia(11, 12)]); // modificado sin commit
+  fechaHora([path.join(repo, "sub", "nuevo.txt"), dia(11, 14)]); // nuevo, sin seguimiento, anidado
+  const v = vaultNuevo();
+  escanearEn(v, m, ["--hoy", "2026-11-18"]);
+  const p = fs.readFileSync(path.join(v, "01 Proyectos", "con-cambios.md"), "utf8");
+  assert.equal(campo(p, "ultimo_commit"), "2026-10-01");
+  assert.equal(campo(p, "ultima_actividad"), "2026-11-14");
+  assert.equal(campo(p, "estado"), "activo", "el estado inicial sale de la actividad real, no del commit");
+});
+
+test("sin Git, ultima_actividad es el archivo más reciente del árbol, sin node_modules ni carpetas ocultas", () => {
+  const m = fs.mkdtempSync(path.join(tmp, "singit-"));
+  const d = path.join(m, "sin-git");
+  fechaHora([path.join(d, "raiz.txt"), dia(10, 1)]);
+  fechaHora([path.join(d, "src", "profundo", "f.txt"), dia(11, 12)]);
+  fechaHora([path.join(d, "node_modules", "x", "i.js"), dia(11, 17)]);
+  fechaHora([path.join(d, ".cache", "y"), dia(11, 17)]);
+  for (const sub of ["src/profundo", "src", "node_modules/x", "node_modules", ".cache", ""]) fs.utimesSync(path.join(d, sub), dia(9, 1), dia(9, 1));
+  const v = vaultNuevo();
+  escanearEn(v, m, ["--hoy", "2026-11-18"]);
+  const p = fs.readFileSync(path.join(v, "01 Proyectos", "sin-git.md"), "utf8");
+  assert.equal(campo(p, "ultima_actividad"), "2026-11-12");
+  assert.equal(campo(p, "ultimo_commit"), "");
+});
+
+test("el escáner nunca escribe ultima_revision: vacía en notas nuevas e intacta en las existentes", () => {
+  const m = fs.mkdtempSync(path.join(tmp, "revision-"));
+  fechaHora([path.join(m, "uno", "f.txt"), dia(11, 12)]);
+  fechaHora([path.join(m, "dos", "f.txt"), dia(11, 12)]);
+  const v = vaultNuevo();
+  fs.mkdirSync(path.join(v, "01 Proyectos"), { recursive: true });
+  // Nota antigua, anterior al modelo temporal: sin ultima_actividad.
+  fs.writeFileSync(path.join(v, "01 Proyectos", "dos.md"),
+    "---\ntipo: proyecto\ncategoria: personal\nestado: activo\nprioridad: media\nprogreso: 10\nultima_revision: 2026-09-01\nproxima_accion: \"\"\nultimo_commit:\n---\n# dos\n");
+  const salida = escanearEn(v, m, ["--hoy", "2026-11-18"]);
+  const uno = fs.readFileSync(path.join(v, "01 Proyectos", "uno.md"), "utf8");
+  const dos = fs.readFileSync(path.join(v, "01 Proyectos", "dos.md"), "utf8");
+  assert.equal(campo(uno, "ultima_revision"), "");
+  assert.equal(campo(uno, "ultima_actividad"), "2026-11-12");
+  assert.equal(campo(dos, "ultima_revision"), "2026-09-01");
+  assert.equal(campo(dos, "ultima_actividad"), "2026-11-12");
+  assert.match(salida, /proyectos y \d+ herramientas válidos/, "una ultima_revision vacía es válida");
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

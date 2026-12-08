@@ -32,11 +32,18 @@ test("una nota correcta pasa", () => assert.ok(validar({}).ok));
 test("proxima_accion vacío es válido (es la alerta «sin próxima acción»)", () => assert.ok(validar({ proxima_accion: '""' }).ok));
 
 test("obligatorios vacíos fallan", () => {
-  for (const k of ["categoria", "estado", "prioridad", "progreso", "ultima_revision"]) {
+  for (const k of ["categoria", "estado", "prioridad", "progreso"]) {
     const r = validar({ [k]: "" });
     assert.ok(!r.ok, k);
     assert.match(r.salida, new RegExp(`\`${k}\``), k);
   }
+});
+
+// ADR-0005: el escáner no rellena `ultima_revision`; vacía significa «nunca revisado» y el Panel la marca como estancada.
+test("ultima_revision vacía es válida; ultima_actividad se valida como fecha", () => {
+  assert.ok(validar({ ultima_revision: "" }).ok);
+  assert.ok(validar({ ultima_actividad: "2026-11-30" }).ok);
+  assert.ok(!validar({ ultima_actividad: "2026-11-31" }).ok, "ultima_actividad también es una fecha");
 });
 
 test("progreso vacío ya no cuenta como 0", () => assert.match(validar({ progreso: "" }).salida, /progreso. está vacío/));

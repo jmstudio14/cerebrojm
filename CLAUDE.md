@@ -119,7 +119,7 @@ develop -> bugfix/<descripcion> -> develop -> main (Pull Request)
 
 ## Tareas habituales
 
-- **Estado de mis proyectos:** cuando se solicite, lee las notas de `01 Proyectos/` y resume por estado. Señala vencidos, bloqueados, estancados (más de 14 días sin revisión), sin push (activos con `ultimo_push` de hace más de 30 días), sin próxima acción y con límite cercano (menos de 14 días); distingue los hechos de lo que no se pudo comprobar.
+- **Estado de mis proyectos:** cuando se solicite, lee las notas de `01 Proyectos/` y resume por estado. Señala vencidos, bloqueados, estancados (más de 14 días sin revisión), sin actividad (activos con `ultima_actividad` de hace más de 30 días), sin push (activos con `ultimo_push` de hace más de 30 días), sin próxima acción y con límite cercano (menos de 14 días); distingue los hechos de lo que no se pudo comprobar.
 - **Revisión semanal:** cuando se solicite, crea `04 Revisiones/AAAA-MM-DD.md` desde `_sistema/plantillas/Revisión semanal.md` y complétala con datos reales, sin inventar ni publicar información personal.
 
 ## Selección de modelo

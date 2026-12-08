@@ -4,8 +4,8 @@
 //
 // Uso:  node _sistema/scripts/estado.mjs [--vault <ruta>] [--hoy AAAA-MM-DD]
 // Salida: JSON con el recuento por estado y las listas de proyectos activos o bloqueados
-// que están vencidos, bloqueados, sin próxima acción, estancados, sin push (activos con
-// `ultimo_push` antiguo) o con el límite cerca. Los días salen de `umbrales_dias` en
+// que están vencidos, bloqueados, sin próxima acción, estancados, sin actividad (activos con
+// `ultima_actividad` antigua), sin push (activos con `ultimo_push` antiguo) o con el límite cerca. Los días salen de `umbrales_dias` en
 // `_sistema/esquema.json`.
 
 import fs from "node:fs";
@@ -36,7 +36,7 @@ function frontmatter(texto) {
 const carpeta = path.join(VAULT, "01 Proyectos");
 const nombres = fs.existsSync(carpeta) ? fs.readdirSync(carpeta).filter((f) => f.endsWith(".md")).sort() : [];
 const porEstado = {};
-const listas = { vencidos: [], bloqueados: [], sin_proxima_accion: [], estancados: [], sin_push: [], limite_cercano: [] };
+const listas = { vencidos: [], bloqueados: [], sin_proxima_accion: [], estancados: [], sin_actividad: [], sin_push: [], limite_cercano: [] };
 const atencion = new Set();
 
 for (const f of nombres) {
@@ -51,6 +51,7 @@ for (const f of nombres) {
   if (fm.estado === "bloqueado") motivos.push("bloqueados");
   if (!fm.proxima_accion) motivos.push("sin_proxima_accion");
   if (!fm.ultima_revision || DIAS(HOY, fm.ultima_revision) > U.estancado) motivos.push("estancados");
+  if (fm.estado === "activo" && fm.ultima_actividad && DIAS(HOY, fm.ultima_actividad) > U.sin_actividad) motivos.push("sin_actividad");
   if (fm.estado === "activo" && fm.ultimo_push && DIAS(HOY, fm.ultimo_push) > U.sin_push) motivos.push("sin_push");
   if (fm.fecha_limite && !vencido && DIAS(fm.fecha_limite, HOY) < U.limite_cercano) motivos.push("limite_cercano");
   for (const m of motivos) listas[m].push(nombre);

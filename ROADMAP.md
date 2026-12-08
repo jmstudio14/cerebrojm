@@ -13,7 +13,7 @@ La auditoría crítica actual está en [informe](docs/audit/INFORME-2026-12-08.m
 
 - Fecha de revisión: 2026-12-08.
 - Fase activa: **Consolidación del sistema**.
-- Siguiente acción: separar el modelo temporal (CON-02).
+- Siguiente acción: motor de calendario (CON-03).
 - Estado: los defectos P0 conocidos están corregidos o tienen una mitigación probada.
 - Restricción: no ampliar funciones hasta cerrar los bloqueadores de consolidación.
 
@@ -54,7 +54,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 | ID | Bloqueador | Estado | Siguiente paso | Criterio de cierre |
 |---|---|---|---|---|
 | CON-01 | Esquema único de metadatos | Implementada y probada (2026-12-08) | Abrir el Diagnóstico en Obsidian y comprobar las filas de proyectos y herramientas | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
-| CON-02 | Modelo temporal | Propuesta aceptada, no implementada | Separar actividad, revisión y push | El Panel distingue última actividad, última revisión y último push |
+| CON-02 | Modelo temporal | Implementada y probada en el vault (2026-12-08) | Ver el Panel en Obsidian y añadir «sin actividad» a `cerebrojm-app` | El Panel distingue última actividad, última revisión y último push |
 | CON-03 | Motor de calendario | Implementado parcialmente | Ejecutar el spike FEAT-014 y decidir el motor | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
 | CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
 | CON-05 | Diagnóstico de `repos.mjs` | Sin implementar | Añadir el estado de la tarea programada y su última ejecución | El Diagnóstico informa de un fallo real sin dar un resultado falso |
@@ -214,7 +214,7 @@ Cada elemento conserva su identificador técnico; este roadmap muestra solo la s
 
 | Acción | Estado | Evidencia o criterio |
 |---|---|---|
-| Resolver el modelo temporal | Pendiente | última actividad separada de revisión |
+| Resolver el modelo temporal | Probada; falta Obsidian y la app | `ultima_actividad` en escáner, Panel y `estado.mjs` |
 | Resolver el esquema único | Probada; falta verlo en Obsidian | `_sistema/esquema.json` y `esquema.test.mjs` |
 | Resolver el motor iCalendar | Parcial | recurrencias abiertas y fechas límite probadas |
 | Completar la restauración real | Pendiente | simulacro de Windows documentado |
@@ -223,6 +223,7 @@ Cada elemento conserva su identificador técnico; este roadmap muestra solo la s
 ### Prioridad media
 
 - cerrar los criterios de adopción de las Fases 2, 3 y 4;
+- mostrar «sin actividad» en `cerebrojm-app` (en su repo y con su flujo);
 - dar de alta proyectos personales y creativos;
 - probar la captura desde móvil;
 - completar el diagnóstico de tareas programadas;
@@ -264,6 +265,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: el escáner omite carpetas sin permisos (AUD-025) y no distingue mayúsculas en los nombres (AUD-023); el índice de herramientas marca valoraciones fuera de rango (AUD-022, parte 1).
 - 2026-12-08: CI con `permissions: contents: read`, acciones fijadas por SHA (v4.4.0), `timeout-minutes` y `concurrency` (CON-06, AUD-033).
 - 2026-12-08: esquema único `_sistema/esquema.json`. Lo leen el validador, `estado.mjs` y el Diagnóstico (que ya valida también las herramientas); el escáner valida el vault al terminar, y un test comprueba que el Panel, las plantillas y los textos de ayuda coinciden con él (CON-01, FEAT-012, AUD-022 parte 2, AUD-030).
+- 2026-12-08: modelo temporal (ADR-0005). El escáner escribe `ultima_actividad` y deja de escribir `ultima_revision`; el Panel, la revisión semanal y `estado.mjs` añaden la alerta «sin actividad» (+30 días, umbral en el esquema). La app aún no la muestra (CON-02, FEAT-001, AUD-020).
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).

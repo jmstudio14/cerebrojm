@@ -12,6 +12,7 @@ entregable: ""
 repo: ""
 ruta_local: ""
 ultimo_commit:
+ultima_actividad:
 etiquetas: []
 ---
 

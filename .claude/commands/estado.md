@@ -16,6 +16,6 @@ Usa el subagente `gestor-proyectos` o sigue estos pasos tú mismo, con las regla
 
 Responde en el chat, sin escribir ninguna nota de resumen:
 - Recuento por estado (`activo`, `bloqueado`, `pausado`, `idea`, `completado`, `archivado`).
-- Vencidos, bloqueados, estancados (más de 14 días sin revisión), sin push (+30 días), sin próxima acción y límite cercano, con el nombre de cada proyecto.
+- Vencidos, bloqueados, estancados (más de 14 días sin revisión), sin actividad (+30 días), sin push (+30 días), sin próxima acción y límite cercano, con el nombre de cada proyecto.
 - PRs abiertos pendientes de revisión, con enlace.
 - Qué no se pudo comprobar y por qué.

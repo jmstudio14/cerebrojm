@@ -44,7 +44,7 @@ Estado de todos los proyectos de un vistazo: resumen por estado, barras de progr
 <td width="50%" valign="top">
 
 ### ⚠️ Alertas automáticas
-Señala lo que se está quedando atrás: **vencidos**, **bloqueados**, **estancados** (más de 14 días sin revisión), proyectos **sin próxima acción**, activos **sin push** en GitHub desde hace más de 30 días y proyectos con el **límite cercano** (menos de 14 días).
+Señala lo que se está quedando atrás: **vencidos**, **bloqueados**, **estancados** (más de 14 días sin revisión), proyectos **sin próxima acción**, activos **sin actividad** (más de 30 días sin cambios reales en su carpeta, con o sin commit), activos **sin push** en GitHub desde hace más de 30 días y proyectos con el **límite cercano** (menos de 14 días).
 
 </td>
 </tr>
@@ -103,7 +103,7 @@ Detecta las skills, agentes y servidores MCP que usan tus proyectos (`skills-loc
 
 ### App de escritorio (opcional)
 
-`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push») y tiene una pantalla con las herramientas de `05 Herramientas/`, donde se editan `uso` y `valoracion` y se confirma una ficha. Desde la ficha de un proyecto con `ruta_local` puede además conversar con Claude Code sobre su repo: consultar, o implementar en un *worktree* aparte tras aprobar el plan.
+`cerebrojm-app` (repositorio propio) es una app de Windows (Tauri) que muestra y edita este mismo vault sin abrir Obsidian. Lee y escribe los mismos `.md`, solo cambia la línea que editas y no pisa los cambios de Obsidian ni de Obsidian Git. Aplica las mismas reglas de alerta que el Panel (incluida «sin push»), salvo «sin actividad», que todavía no muestra y tiene una pantalla con las herramientas de `05 Herramientas/`, donde se editan `uso` y `valoracion` y se confirma una ficha. Desde la ficha de un proyecto con `ruta_local` puede además conversar con Claude Code sobre su repo: consultar, o implementar en un *worktree* aparte tras aprobar el plan.
 
 <div align="center">
   <img src="_sistema/assets/app-inicio.png" alt="App de escritorio: Inicio con KPIs, foco de hoy, alertas y agenda" width="92%">
@@ -349,19 +349,20 @@ prioridad: alta            # valores en _sistema/esquema.json
 progreso: 40               # 0–100
 inicio: 2026-11-01         # la plantilla pone la fecha de hoy; el escáner la deja vacía
 fecha_limite: 2026-11-30   # aparece en la agenda
-ultima_revision: 2026-11-18  # +14 días → estancado
+ultima_revision: 2026-11-18  # la pones tú al revisar; vacía o +14 días → estancado
 proxima_accion: "Una acción concreta"
 entregable: "Un libro"     # opcional: qué produce al terminar (personal/creativo)
 repo: "https://github.com/…"
 ruta_local: "C:\\Programacion\\mi-proyecto"   # lo rellena el escáner; la app lo usa para Claude Code
 ultimo_commit: 2026-11-10  # lo escribe el escáner
+ultima_actividad: 2026-11-15  # lo escribe el escáner: último cambio real; +30 días en un activo → sin actividad
 etiquetas: [revisar]       # el escáner marca «revisar» hasta que lo confirmas
 escaneado: 2026-11-18      # lo escribe el escáner: fecha del último escaneo
 ultimo_push: 2026-11-10    # lo escribe repos.mjs; +30 días en un activo → sin push
 issues_abiertos: 3         # lo escribe repos.mjs
 ```
 
-`ruta_local` y `ultimo_commit` los incluye la plantilla de Proyecto; `escaneado` solo lo añade el escáner. `ultimo_push` e `issues_abiertos` los añade `repos.mjs` la primera vez que consulta GitHub.
+`ruta_local`, `ultimo_commit` y `ultima_actividad` los incluye la plantilla de Proyecto; el escáner nunca escribe `ultima_revision` (en una nota nueva la deja vacía, ADR-0005); `escaneado` solo lo añade el escáner. `ultimo_push` e `issues_abiertos` los añade `repos.mjs` la primera vez que consulta GitHub.
 
 ```mermaid
 stateDiagram-v2

@@ -19,7 +19,8 @@
 | FEAT-013 | **Implementado, sin cerrar** | App en el repo `cerebrojm-app`; ver la Fase 3 en [ROADMAP](../../ROADMAP.md) |
 | FEAT-007 | **Preparado, sin probar** (2026-11-25) | Obsidian Sync solo para capturar desde Android ([ADR-0008](../architecture/ADR/0008-sincronizacion-movil.md)) |
 | AUD-027 | **Superado** (2026-11-19) | `ultimo_push` es ahora un campo real, escrito por `repos.mjs` |
-| AUD-021 | **Parcial** | El Panel separa «estancado» y «sin push»; no hay una señal de actividad local (FEAT-001) |
+| AUD-021 | **Parcial** (2026-12-08) | El Panel separa «estancado», «sin actividad» y «sin push». Falta la señal «sin actividad» en `cerebrojm-app` |
+| FEAT-001, AUD-020 | **Hecho** (2026-12-08) | El escáner escribe `ultima_actividad` (commit o archivos sin commit; sin Git, el archivo más reciente del árbol, con 5000 entradas como máximo) y nunca escribe `ultima_revision`. Tests en `escanear.test.mjs` y `estado.test.mjs`; render del Panel en Obsidian sin probar |
 | AUD-022 | **Hecho** (2026-12-08) | Parte 1: en el índice de herramientas, una `valoracion` fuera de 1-5 o no numérica se marca con ⚠ en vez de romper la vista (test `indice-herramientas.test.mjs`). Parte 2: el escáner y el Diagnóstico validan los datos locales con el esquema (FEAT-012). Render en Obsidian sin probar |
 | FEAT-012, AUD-030 | **Hecho** (2026-12-08) | `_sistema/esquema.json` es la única definición de valores, rangos y umbrales; lo leen el validador, `estado.mjs` y el Diagnóstico, y `esquema.test.mjs` comprueba el Panel, las plantillas y los textos de ayuda. Diagnóstico en Obsidian sin probar |
 | AUD-028 | **Parcial** (2026-11-25) | El README indica límites de recurrencia; no enumera los de AUD-012 y AUD-013 |

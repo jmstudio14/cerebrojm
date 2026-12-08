@@ -7,9 +7,9 @@
 //   05 Herramientas/<herramienta>.md  skills, agentes y MCP que usan tus proyectos
 //
 // Nunca pisa lo que escribes a mano: en notas existentes solo actualiza los campos
-// automáticos (repo, ultimo_commit, escaneado, uso_en, origen) y el bloque delimitado
-// por <!-- escaner:inicio --> / <!-- escaner:fin -->. Estado, prioridad, progreso,
-// próxima acción, valoración y el resto del texto son tuyos.
+// automáticos (repo, ultimo_commit, ultima_actividad, escaneado, uso_en, origen) y el bloque
+// delimitado por <!-- escaner:inicio --> / <!-- escaner:fin -->. Estado, prioridad, progreso,
+// próxima acción, valoración, `ultima_revision` y el resto del texto son tuyos (ADR-0005).
 //
 // Estas notas NO se suben a Git (ver .gitignore): tus datos se quedan en tu PC.
 //
@@ -70,13 +70,45 @@ function normalizarRemoto(url) {
   return /^https?:\/\//.test(u) ? u : "";
 }
 
+// ADR-0005: `ultima_actividad` es el último cambio real del proyecto.
+// shortcut: se miran como mucho 5000 entradas; si un proyecto real da una fecha corta, subir el límite.
+const MAX_ENTRADAS = 5000;
+
+// Sin Git: el archivo más reciente del árbol, sin carpetas ocultas, node_modules ni dist.
 function fechaArchivoMasReciente(dir) {
-  let max = 0;
-  for (const n of listar(dir)) {
-    if (n.startsWith(".") || n === "node_modules") continue;
-    try { max = Math.max(max, fs.statSync(path.join(dir, n)).mtimeMs); } catch {}
+  let max = 0, vistos = 0;
+  const pendientes = [dir];
+  while (pendientes.length && vistos < MAX_ENTRADAS) {
+    const d = pendientes.pop();
+    for (const n of listar(d)) {
+      if (n.startsWith(".") || n === "node_modules" || n === "dist") continue;
+      if (++vistos > MAX_ENTRADAS) break;
+      let st;
+      try { st = fs.lstatSync(path.join(d, n)); } catch { continue; } // lstat: un enlace no abre un bucle
+      if (st.isDirectory()) pendientes.push(path.join(d, n));
+      else if (st.isFile()) max = Math.max(max, st.mtimeMs);
+    }
   }
   return max ? fechaLocal(max) : "";
+}
+
+// Con Git: el máximo entre el último commit y los archivos modificados o nuevos de `git status`.
+// Devuelve "" si la carpeta no está en un repo Git.
+function actividadGit(dir, commit) {
+  const raiz = git(dir, "rev-parse", "--show-toplevel");
+  if (!raiz) return "";
+  let salida = "";
+  // Sin trim: en -z la primera entrada puede empezar por un espacio (« M a.txt»).
+  try { salida = execFileSync("git", ["-C", dir, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "."], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch {}
+  const entradas = salida.split("\0");
+  let max = commit;
+  for (let i = 0, n = 0; i < entradas.length && n < MAX_ENTRADAS; i++, n++) {
+    const e = entradas[i];
+    if (e.length < 4) continue;
+    if (e[0] === "R" || e[0] === "C") i++; // renombrado o copiado: la entrada siguiente es la ruta anterior
+    try { const f = fechaLocal(fs.statSync(path.join(raiz, e.slice(3))).mtimeMs); if (f > max) max = f; } catch {} // borrado: sin fecha
+  }
+  return max;
 }
 
 function diasDesde(fecha) {
@@ -261,7 +293,7 @@ function bloqueProyecto(p) {
     "",
     `- **Carpeta:** \`${p.ruta}\``,
     `- **Repositorio:** ${p.repo ? `<${p.repo}>` : "sin remoto Git"}`,
-    `- **Último cambio:** ${p.ultimo || "desconocido"}${p.rama ? ` · rama \`${p.rama}\`` : ""}`,
+    `- **Último cambio:** ${p.actividad || "desconocido"}${p.rama ? ` · rama \`${p.rama}\`` : ""}`,
     `- **Stack:** ${p.stack.length ? p.stack.join(", ") : "sin detectar"}`,
     `- **Tiene:** ${[p.roadmap && "ROADMAP.md", p.claude && "CLAUDE.md", p.tests && "tests"].filter(Boolean).join(" · ") || "—"}`,
     `- **Herramientas:** ${p.herramientas.length ? p.herramientas.map((h) => `[[${h}]]`).join(", ") : "—"}`,
@@ -272,7 +304,7 @@ function bloqueProyecto(p) {
 }
 
 function notaProyectoNueva(p) {
-  const dias = diasDesde(p.ultimo);
+  const dias = diasDesde(p.actividad);
   const estado = dias < 30 ? "activo" : dias <= 120 ? "pausado" : "archivado";
   return `---
 tipo: proyecto
@@ -282,12 +314,13 @@ prioridad: media
 progreso: 0
 inicio:
 fecha_limite:
-ultima_revision: ${p.ultimo || HOY}
+ultima_revision:
 proxima_accion: ""
 entregable: ""
 repo: ${comillas(p.repo)}
 ruta_local: ${comillas(p.ruta)}
-ultimo_commit: ${p.ultimo}
+ultimo_commit: ${p.commit}
+ultima_actividad: ${p.actividad}
 escaneado: ${HOY}
 etiquetas: [revisar]
 ---
@@ -321,7 +354,8 @@ function actualizarProyecto(texto, p) {
   let nfm = fm;
   nfm = ponerCampo(nfm, "repo", comillas(p.repo || leerCampo(fm, "repo")?.replace(/^"|"$/g, "") || ""));
   nfm = ponerCampo(nfm, "ruta_local", comillas(p.ruta));
-  nfm = ponerCampo(nfm, "ultimo_commit", p.ultimo);
+  nfm = ponerCampo(nfm, "ultimo_commit", p.commit);
+  nfm = ponerCampo(nfm, "ultima_actividad", p.actividad);
   nfm = ponerCampo(nfm, "escaneado", HOY);
   return reconstruir(orig, nfm, ponerBloque(cuerpo, bloqueProyecto(p)));
 }
@@ -432,7 +466,8 @@ async function main() {
       try { real = fs.realpathSync(dir); }
       catch (e) { console.warn(`⚠ No se puede leer ${dir} (${e.code ?? e.message}): se omite.`); continue; }
       if (real === vaultReal) continue; // no escanear el propio vault
-      const ultimo = git(dir, "log", "-1", "--format=%cs") || fechaArchivoMasReciente(dir);
+      const commit = git(dir, "log", "-1", "--format=%cs");
+      const actividad = actividadGit(dir, commit) || fechaArchivoMasReciente(dir);
       // Mismo nombre en dos carpetas madre: se distingue con el nombre de la madre.
       // Sin distinguir mayúsculas: en Windows `App.md` y `app.md` son el mismo archivo.
       const ocupado = (x) => proyectos.some((q) => q.nombre.toLowerCase() === x.toLowerCase());
@@ -447,7 +482,7 @@ async function main() {
         nombre, ruta: path.resolve(dir),
         repo: normalizarRemoto(git(dir, "remote", "get-url", "origin")),
         rama: git(dir, "rev-parse", "--abbrev-ref", "HEAD"),
-        ultimo, descripcion: descripcionReadme(dir), stack: detectarStack(dir),
+        commit, actividad, descripcion: descripcionReadme(dir), stack: detectarStack(dir),
         roadmap: existe(path.join(dir, "ROADMAP.md")), claude: existe(path.join(dir, "CLAUDE.md")) || existe(path.join(dir, ".claude", "CLAUDE.md")),
         tests: tieneTests(dir), herrRaw: herramientasDe(dir), herramientas: [],
       });

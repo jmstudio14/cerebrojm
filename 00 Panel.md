@@ -47,8 +47,9 @@ TABLE WITHOUT ID
     choice(estado = "bloqueado", "⛔ bloqueado",
     choice(!proxima_accion, "❓ sin próxima acción",
     choice(!ultima_revision OR date(today) - ultima_revision > dur(14 days), "💤 estancado (+14 días)",
+    choice(estado = "activo" AND ultima_actividad AND date(today) - ultima_actividad > dur(30 days), "🌫️ sin actividad (+30 días)",
     choice(estado = "activo" AND ultimo_push AND date(today) - ultimo_push > dur(30 days), "🧊 sin push (+30 días)",
-    "📆 límite cercano"))))) AS "Motivo",
+    "📆 límite cercano")))))) AS "Motivo",
   ultima_revision AS "Últ. revisión",
   fecha_limite AS "Límite"
 FROM "01 Proyectos"
@@ -56,6 +57,7 @@ WHERE tipo = "proyecto" AND contains(list("activo", "bloqueado"), estado) AND (
   estado = "bloqueado"
   OR !proxima_accion
   OR !ultima_revision OR date(today) - ultima_revision > dur(14 days)
+  OR (estado = "activo" AND ultima_actividad AND date(today) - ultima_actividad > dur(30 days))
   OR (estado = "activo" AND ultimo_push AND date(today) - ultimo_push > dur(30 days))
   OR (fecha_limite AND fecha_limite - date(today) < dur(14 days))
 )

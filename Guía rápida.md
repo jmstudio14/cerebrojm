@@ -37,6 +37,7 @@ Solo se aplican a proyectos `activo` y `bloqueado`.
 - ⛔ **bloqueado**: escribe el motivo en *Bloqueos / riesgos*.
 - ❓ **sin próxima acción**: no sabes cuál es el siguiente paso, y por eso no avanza.
 - 💤 **estancado**: lleva más de 14 días sin revisión.
+- 🌫️ **sin actividad (+30 días)**: un proyecto `activo` sin cambios reales en su carpeta (commits o archivos sin commit) desde hace más de 30 días. Lo calcula `escanear.bat`; sin él no aparece.
 - 🧊 **sin push (+30 días)**: un proyecto `activo` cuyo último push a GitHub tiene más de 30 días. Lo calcula `repos.bat`; sin él no aparece.
 - 📆 **límite cercano**: la `fecha_limite` vence en menos de 14 días.
 - Más de 4 activos: estás repartiendo demasiado la atención.

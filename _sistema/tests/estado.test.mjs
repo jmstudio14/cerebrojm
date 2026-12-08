@@ -30,13 +30,16 @@ proyecto("limite-lejano", { fecha_limite: "2026-12-02" });
 proyecto("sin-push", { ultimo_push: "2026-10-18" });
 proyecto("push-de-treinta-dias", { ultimo_push: "2026-10-19" });
 proyecto("bloqueado-sin-push", { estado: "bloqueado", ultimo_push: "2026-09-01" });
+proyecto("sin-actividad", { ultima_actividad: "2026-10-18" });
+proyecto("actividad-de-treinta-dias", { ultima_actividad: "2026-10-19" });
+proyecto("pausado-sin-actividad", { estado: "pausado", ultima_actividad: "2026-01-01" });
 proyecto("archivado", { estado: "archivado", proxima_accion: "" });
 fs.writeFileSync(path.join(vault, "01 Proyectos", "_Índice.md"), "---\ntipo: indice\n---\n");
 
 const salida = JSON.parse(execFileSync(process.execPath, [ESTADO, "--vault", vault, "--hoy", "2026-11-18"], { encoding: "utf8" }));
 
 test("recuento por estado, sin contar índices", () => {
-  assert.deepEqual(salida.por_estado, { activo: 9, bloqueado: 2, archivado: 1 });
+  assert.deepEqual(salida.por_estado, { activo: 11, bloqueado: 2, pausado: 1, archivado: 1 });
 });
 
 test("cada alerta sigue las reglas del Panel", () => {
@@ -46,6 +49,7 @@ test("cada alerta sigue las reglas del Panel", () => {
   assert.deepEqual(salida.vencidos, ["vencido"]);
   assert.deepEqual(salida.limite_cercano, ["limite-cercano"]);
   assert.deepEqual(salida.sin_push, ["sin-push"]);
+  assert.deepEqual(salida.sin_actividad, ["sin-actividad"], "más de 30 días y solo en activos");
 });
 
 test("14 días exactos sin revisar no es estancado; 13 y 14 días al límite se distinguen", () => {
@@ -62,7 +66,7 @@ test("sin push: más de 30 días (31 sí, 30 exactos no) y solo en proyectos act
 
 test("los archivados no generan alertas y cada proyecto cuenta una vez", () => {
   assert.ok(!Object.values(salida).flat().includes("archivado"));
-  assert.equal(salida.necesitan_atencion, 7);
+  assert.equal(salida.necesitan_atencion, 8);
 });
 
 test("no modifica ninguna nota", () => {

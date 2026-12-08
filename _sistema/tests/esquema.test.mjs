@@ -23,6 +23,8 @@ for (const ruta of ["00 Panel.md", "_sistema/plantillas/Revisión semanal.md"]) 
     };
     comprobar(/ultima_revision > dur\((\d+) days\)/g, U.estancado, "estancado");
     comprobar(/estancado \(\+(\d+) días\)/g, U.estancado, "etiqueta de estancado");
+    comprobar(/ultima_actividad > dur\((\d+) days\)/g, U.sin_actividad, "sin actividad");
+    comprobar(/sin actividad \(\+(\d+) días\)/g, U.sin_actividad, "etiqueta de sin actividad");
     comprobar(/ultimo_push > dur\((\d+) days\)/g, U.sin_push, "sin push");
     comprobar(/sin push \(\+(\d+) días\)/g, U.sin_push, "etiqueta de sin push");
     comprobar(/fecha_limite - date\(today\) < dur\((\d+) days\)/g, U.limite_cercano, "límite cercano");
