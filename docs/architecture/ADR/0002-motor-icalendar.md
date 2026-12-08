@@ -2,7 +2,7 @@
 
 - **Estado:** **Aceptada** (2026-11-26), tal como se propone: primero el spike y el motor se elige según su resultado; pendiente en FEAT-014 (Fase 1 congelada).
 - **Nota (2026-11-27):** por decisión del usuario, `DURATION` y `RDATE` (AUD-014 y AUD-015) se portan ya al parser propio desde `cerebrojm-app`. El spike FEAT-014 sigue pendiente; si se adopta `ical.js`, ese código se sustituye.
-- **Nota (2026-12-08):** spike en curso. La parte en Node está hecha (ver «Resultado del spike»); falta la parte en Obsidian.
+- **Nota (2026-12-08):** spike hecho en Node y en Obsidian (ver «Resultado del spike»). Propuesta: mantener el lector propio; pendiente de aprobación del usuario.
 - **Fecha:** 2026-11-18
 - **Relacionado:** AUD-010 a AUD-018, AUD-036
 
@@ -57,9 +57,29 @@
   - las `RDATE` duplicadas no se deduplican;
   - con `RDATE` y `RECURRENCE-ID` juntos falta la primera ocurrencia.
 
-### Parte 2 · Obsidian (pendiente)
+### Parte 2 · Obsidian (2026-12-08)
 
-La nota `_sistema/Spike FEAT-014.md` carga ical.js en DataviewJS y compara los dos motores sobre los calendarios reales en los próximos 30 días. Mide: carga, tiempo de cada motor, ocurrencias, eventos ignorados, zonas `TZID` sin `VTIMEZONE` y diferencias. No muestra la URL ni los títulos. La decisión del motor se registra aquí con ese resultado.
+Obsidian para escritorio con el vault real, abierto por depuración remota con `git status` limpio. Al cerrarlo no hubo commits automáticos.
+
+- **Carga en DataviewJS:** ✅. ical.js se carga desde `_sistema/vendor/` con `new Function`, sin bundler, en 43,6 ms.
+- **Calendario real:** el único calendario iCal configurado se descarga, pero llega vacío: 0 `VEVENT` y menos de 1 KB. Los dos motores dan 0 ocurrencias. Por eso no se puede comparar con datos reales ni saber si Google incluye `VTIMEZONE` (AUD-011). **Por confirmar**: si el calendario está vacío de verdad o si la dirección configurada no es la secreta.
+- **Rendimiento con un calendario sintético**, medido dentro de Obsidian sin escribir en el vault: 141 KB, 1000 `VEVENT`, `VTIMEZONE` de Madrid, 250 series `WEEKLY` y 250 `DAILY` que empiezan en 2023, 500 eventos sueltos; ventana de 30 días, mejor de 3 ejecuciones.
+
+| Motor | Ocurrencias | Tiempo |
+|---|---|---|
+| Lector propio | 4750 | 358,5 ms |
+| ical.js | 4750 | 2061,5 ms |
+
+  Coinciden en el resultado. ical.js tarda unas 6 veces más, porque recorre cada serie desde su inicio. Con un calendario personal típico (decenas de series) la diferencia sería de milisegundos; con años de series largas se nota en el render del Panel.
+
+### Propuesta de decisión (pendiente de aprobar)
+
+**Mantener el lector propio y corregir los defectos uno a uno con TDD** (opción 3 de la decisión propuesta):
+
+- ical.js carga en DataviewJS, pero solo corrige 4 defectos (AUD-012, 013, 017, 018). Además, introduce regresiones de tolerancia y `RDATE`, y es unas 6 veces más lento con series largas.
+- AUD-011 depende de un `VTIMEZONE` que el feed real todavía no ha mostrado; el lector propio ya tiene `desfaseZona` con `Intl`, que no necesita `VTIMEZONE`.
+- AUD-036 es del render y hay que corregirlo con cualquier motor.
+- Si se aprueba, `_sistema/vendor/` y la nota del spike se retiran (con confirmación) y la decisión queda como mantenida, no temporal.
 
 ## Consecuencias
 
