@@ -216,10 +216,7 @@ Contrastado con el código, sin reproducir los fallos. El estado de AUD-028 y AU
 ### Prioridad alta
 Riesgo de datos, app inutilizable o sin red de seguridad.
 
-| Tarea | Origen |
-|---|---|
-| App: un campo repetido en el frontmatter lanza un error sin capturar | Roadmap de la app |
-| App: la CI falla en GitHub (`e2e:app`) | Roadmap de la app |
+Nada pendiente (2026-12-08).
 
 ### Prioridad media
 Errores funcionales y cerrar lo ya empezado.
@@ -238,7 +235,7 @@ Errores funcionales y cerrar lo ya empezado.
 | Cumplir los «Terminado si» del agente, la app y el estado automático de los repos | Fases 2, 3 y 4 |
 | Dar de alta los proyectos que no están en GitHub | Fase 5 |
 | Probar la captura desde el móvil | Fase 6, FEAT-007 |
-| App: pruebas intermitentes de `e2e` y `e2e:app`, captura rápida a mano y workflow de releases sin ejecutar | Roadmap de la app |
+| App: captura rápida a mano y workflow de releases sin ejecutar | Roadmap de la app |
 | Diagnóstico: comprobar la tarea programada de `repos.mjs` | Correcciones pendientes |
 
 ### Prioridad baja
@@ -496,3 +493,4 @@ Lo que sigue abierto está ordenado en *Pendiente priorizado*.
 - 2026-11-27: Claude Code desde la app documentado en `README.md`, `Guía rápida.md`, `TARGET-ARCHITECTURE.md` y los documentos de `cerebrojm-app`; corregida la frase que daba la pantalla de herramientas de la app por solo lectura. Solo documentación.
 - 2026-11-27: añadida la sección *Pendiente priorizado*, que reúne lo que falta de este roadmap, del de `cerebrojm-app` y del backlog en tres prioridades. Solo documentación.
 - 2026-11-27: AUD-001 cerrado. El escáner reconoce el frontmatter tras líneas en blanco o espacios (y los quita al reescribir), rellena uno vacío sin confundir un `---` del cuerpo, y ya no escribe en una nota que no empieza por frontmatter: la avisa como omitida. Tres pruebas nuevas en `escanear.test.mjs`, vistas fallar antes del cambio.
+- 2026-12-08: «Prioridad alta» cerrada en `cerebrojm-app`. Una nota con un campo repetido en el frontmatter ya no deja la app en blanco: se aparta y se avisa. El CI pasa entero en `develop` (run 48033385901). El runner ejecuta la app elevada, y WebView2 150+ ignora entonces `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`: el puerto de depuración se da con una directiva de HKLM en `ci.yml`. Corregidas también las dos pruebas intermitentes de `e2e` y `e2e:app`.
