@@ -301,4 +301,29 @@ fs.readFileSync = (f, ...a) => {
   assert.ok(!fs.existsSync(f + ".tmp"));
 });
 
+test("una carpeta sin permisos se avisa y el escaneo sigue con las demás", () => {
+  const m = fs.mkdtempSync(path.join(tmp, "permisos-"));
+  for (const n of ["bloqueada", "libre"]) {
+    fs.mkdirSync(path.join(m, n));
+    fs.writeFileSync(path.join(m, n, "main.py"), "print(1)\n");
+  }
+  // Módulo precargado que simula un permiso denegado al resolver la carpeta bloqueada.
+  const denegar = path.join(tmp, "denegar.mjs");
+  fs.writeFileSync(denegar, `
+import fs from "node:fs";
+const real = fs.realpathSync;
+fs.realpathSync = (f, ...a) => {
+  if (String(f) === process.env.CARPETA_BLOQUEADA) throw Object.assign(new Error("permiso denegado"), { code: "EACCES" });
+  return real(f, ...a);
+};
+`);
+  const v = vaultNuevo();
+  const r = spawnSync(process.execPath, ["--import", pathToFileURL(denegar).href, ESCANER, "--vault", v, "--carpetas", m, "--hoy", "2026-11-18"],
+    { encoding: "utf8", env: { ...process.env, CARPETA_BLOQUEADA: path.join(m, "bloqueada") } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /bloqueada.*EACCES/);
+  assert.match(r.stdout, /1 proyectos escaneados: 1 nuevos/);
+  assert.deepEqual(fs.readdirSync(path.join(v, "01 Proyectos")), ["libre.md"]);
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

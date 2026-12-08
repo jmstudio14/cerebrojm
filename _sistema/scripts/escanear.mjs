@@ -427,7 +427,11 @@ async function main() {
     for (const n of listar(madre).sort()) {
       const dir = path.join(madre, n);
       if (n.startsWith(".") || !esDir(dir) || ignorados.has(n.toLowerCase())) continue;
-      if (fs.realpathSync(dir) === vaultReal) continue; // no escanear el propio vault
+      // Un permiso denegado o un bucle de enlaces omite esa carpeta, no el escaneo entero.
+      let real;
+      try { real = fs.realpathSync(dir); }
+      catch (e) { console.warn(`⚠ No se puede leer ${dir} (${e.code ?? e.message}): se omite.`); continue; }
+      if (real === vaultReal) continue; // no escanear el propio vault
       const ultimo = git(dir, "log", "-1", "--format=%cs") || fechaArchivoMasReciente(dir);
       // Mismo nombre en dos carpetas madre: se distingue con el nombre de la madre.
       let nombre = nombreNota(n);
