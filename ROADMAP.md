@@ -55,7 +55,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 |---|---|---|---|---|
 | CON-01 | Esquema único de metadatos | Implementada y probada (2026-12-08) | Abrir el Diagnóstico en Obsidian y comprobar las filas de proyectos y herramientas | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
 | CON-02 | Modelo temporal | Implementada y probada en el vault (2026-12-08) | Ver el Panel en Obsidian y añadir «sin actividad» a `cerebrojm-app` | El Panel distingue última actividad, última revisión y último push |
-| CON-03 | Motor de calendario | AUD-010 hecho; RED de las recurrencias registrados (2026-12-08) | Ejecutar el spike FEAT-014 en Obsidian y decidir el motor | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
+| CON-03 | Motor de calendario | AUD-010 hecho; RED de las recurrencias registrados; spike FEAT-014 hecho en Node (2026-12-08) | Ejecutar `_sistema/Spike FEAT-014.md` en Obsidian y decidir el motor | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
 | CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
 | CON-05 | Diagnóstico de `repos.mjs` | Sin implementar | Añadir el estado de la tarea programada y su última ejecución | El Diagnóstico informa de un fallo real sin dar un resultado falso |
 | CON-06 | CI | Verificada (2026-12-08) | Ninguno; escaneo de secretos opcional sin decidir | La CI usa el menor permiso necesario y el workflow es reproducible |
@@ -267,6 +267,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: esquema único `_sistema/esquema.json`. Lo leen el validador, `estado.mjs` y el Diagnóstico (que ya valida también las herramientas); el escáner valida el vault al terminar, y un test comprueba que el Panel, las plantillas y los textos de ayuda coinciden con él (CON-01, FEAT-012, AUD-022 parte 2, AUD-030).
 - 2026-12-08: modelo temporal (ADR-0005). El escáner escribe `ultima_actividad` y deja de escribir `ultima_revision`; el Panel, la revisión semanal y `estado.mjs` añaden la alerta «sin actividad» (+30 días, umbral en el esquema). La app aún no la muestra (CON-02, FEAT-001, AUD-020).
 - 2026-12-08: la agenda aísla cada evento: uno roto se descarta y se avisa «N eventos ignorados» (AUD-010). Los defectos de recurrencia AUD-011, 012, 013, 017, 018 y 036 tienen su test RED, marcado `todo` hasta el spike FEAT-014.
+- 2026-12-08: spike FEAT-014. ical.js 2.2.1 incluido en `_sistema/vendor/` (91,7 KB, MPL-2.0). En Node corrige AUD-012, 013, 017 y 018; AUD-011 depende de que el feed traiga `VTIMEZONE`, y tiene regresiones de tolerancia y `RDATE` (ADR-0002). La nota `_sistema/Spike FEAT-014.md` mide el resultado en Obsidian.
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).

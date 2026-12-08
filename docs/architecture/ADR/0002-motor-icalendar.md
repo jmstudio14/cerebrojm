@@ -2,6 +2,7 @@
 
 - **Estado:** **Aceptada** (2026-11-26), tal como se propone: primero el spike y el motor se elige según su resultado; pendiente en FEAT-014 (Fase 1 congelada).
 - **Nota (2026-11-27):** por decisión del usuario, `DURATION` y `RDATE` (AUD-014 y AUD-015) se portan ya al parser propio desde `cerebrojm-app`. El spike FEAT-014 sigue pendiente; si se adopta `ical.js`, ese código se sustituye.
+- **Nota (2026-12-08):** spike en curso. La parte en Node está hecha (ver «Resultado del spike»); falta la parte en Obsidian.
 - **Fecha:** 2026-11-18
 - **Relacionado:** AUD-010 a AUD-018, AUD-036
 
@@ -41,7 +42,26 @@
 - **No se recomienda** `rrule`: no parsea ICS y no publica versiones desde 2023.
 - **No se recomienda** `node-ical`: depende de Node y de polyfills cuya ejecución en el entorno de Obsidian no está verificada.
 
+## Resultado del spike
+
+### Parte 1 · Node (2026-12-08)
+
+- **Archivo:** `_sistema/vendor/ical.es5.min.cjs`, ical.js 2.2.1, 91 724 bytes. Build UMD sin `require`, red ni `eval`. Se carga con `new Function("module", "exports", texto)`, sin bundler. Versión, origen y huellas: `_sistema/vendor/README.md`.
+- **Adaptador de prueba** con la misma interfaz que `agenda.js` (`parsearICS` + `ocurrencias`), ejecutado contra `agenda.test.js` con `TZ=Europe/Madrid`. Resultado: 24 pasan, 6 fallan y 6 `todo`.
+- **Corrige:** AUD-012 (`BYSETPOS`), AUD-013 (`DAILY` con `BYDAY`), AUD-017 (series desde 1900) y AUD-018 (último domingo de marzo).
+- **AUD-011 (TZID distinta de la del equipo):** solo se corrige si el ICS incluye el `VTIMEZONE` de esa zona. Sin él, ical.js trata la hora como flotante, igual que hoy. Comprobado con un `VTIMEZONE` de Nueva York: 13:00Z, 13:00Z, 14:00Z, 14:00Z. Que el feed real de Google incluya `VTIMEZONE` **está por confirmar** (lo mide la nota del spike).
+- **AUD-036 (evento de varios días):** es del render, no del motor. Ninguna opción lo corrige.
+- **Regresiones frente al lector propio**, aun parseando cada `VEVENT` por separado (`ICAL.parse` descarta el calendario entero si una propiedad está rota):
+  - un `UNTIL`, una `DURATION` o un `PERIOD` basura descartan el evento entero; el lector propio los tolera;
+  - `RDATE` sin `RRULE` pierde la ocurrencia de `DTSTART`;
+  - las `RDATE` duplicadas no se deduplican;
+  - con `RDATE` y `RECURRENCE-ID` juntos falta la primera ocurrencia.
+
+### Parte 2 · Obsidian (pendiente)
+
+La nota `_sistema/Spike FEAT-014.md` carga ical.js en DataviewJS y compara los dos motores sobre los calendarios reales en los próximos 30 días. Mide: carga, tiempo de cada motor, ocurrencias, eventos ignorados, zonas `TZID` sin `VTIMEZONE` y diferencias. No muestra la URL ni los títulos. La decisión del motor se registra aquí con ese resultado.
+
 ## Consecuencias
 
-- Incluir el archivo añade decenas de KB al repo. El tamaño exacto del build minificado se medirá en el spike.
+- Incluir el archivo añade 91,7 KB al repo.
 - AUD-010 (caída completa) debe arreglarse **antes** y de forma independiente, porque es barato y P1.
