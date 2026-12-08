@@ -100,15 +100,15 @@ develop -> bugfix/<descripcion> -> develop -> main (Pull Request)
 
 ## Notas de proyectos
 
-- Cada proyecto es una nota basada en `_sistema/plantillas/Proyecto.md`. Respeta los nombres de campos y valores permitidos que define la plantilla y documenta `README.md`; el Panel depende de ellos.
-- Valores permitidos: `categoria`: `codigo`, `personal` o `creativo`; `estado`: `idea`, `activo`, `pausado`, `bloqueado`, `completado` o `archivado`; `prioridad`: `alta`, `media` o `baja`; `progreso`: entero de 0 a 100.
+- Cada proyecto es una nota basada en `_sistema/plantillas/Proyecto.md`. Respeta los nombres de campos de la plantilla; el Panel depende de ellos.
+- Valores permitidos, rangos y umbrales: los define solo `_sistema/esquema.json` (ADR-0006). Léelo antes de escribir un valor; `node _sistema/tests/validar-vault.mjs` lo comprueba.
 - Si modificas un proyecto, actualiza `ultima_revision` a la fecha actual y añade una línea breve y factual a `## Registro`. Las tareas van como `- [ ]` bajo `## Próximas tareas`.
 - No cambies campos escritos por el usuario ni el contenido manual del proyecto al actualizar datos automáticos del escáner.
 - `ultimo_push` e `issues_abiertos` los escribe solo `repos.mjs`: no los edites a mano.
 
 ## Notas de herramientas
 
-- Cada skill, agente, plugin o MCP se documenta como una nota basada en `_sistema/plantillas/Herramienta.md`. Respeta `clase` (`skill`, `agente`, `plugin`, `mcp`), `uso` (`frecuente`, `ocasional`, `probando`, `descartada`) y `valoracion` (1-5).
+- Cada skill, agente, plugin o MCP se documenta como una nota basada en `_sistema/plantillas/Herramienta.md`. Respeta `clase`, `uso` y `valoracion` con los valores de `_sistema/esquema.json`.
 - No inventes el origen ni la descripción. Si el origen no está verificado, deja el campo `origen` vacío y escribe «por confirmar» en la sección **Origen**; usa la misma cautela para la descripción.
 
 ## Cambios en el sistema

@@ -339,13 +339,13 @@ Ninguno hace commit ni push en el vault. `/implementar` y `/seguimiento` sí hac
 
 ## 🧬 Modelo de datos
 
-Cada proyecto lleva este frontmatter. El Panel depende de que los nombres y los valores sean exactamente estos.
+Cada proyecto lleva este frontmatter. El Panel depende de estos nombres. Los valores permitidos, los rangos y los umbrales de las alertas se definen solo en [`_sistema/esquema.json`](_sistema/esquema.json): lo usan el validador, el escáner, `estado.mjs` y el Diagnóstico, y un test comprueba que el Panel coincide.
 
 ```yaml
 tipo: proyecto
-categoria: codigo          # codigo · personal · creativo
-estado: activo             # idea · activo · pausado · bloqueado · completado · archivado
-prioridad: alta            # alta · media · baja
+categoria: codigo          # valores en _sistema/esquema.json
+estado: activo             # valores en _sistema/esquema.json
+prioridad: alta            # valores en _sistema/esquema.json
 progreso: 40               # 0–100
 inicio: 2026-11-01         # la plantilla pone la fecha de hoy; el escáner la deja vacía
 fecha_limite: 2026-11-30   # aparece en la agenda

@@ -72,6 +72,23 @@ test("null y ~ valen como vacío; comillas simples y BOM no engañan", () => {
   assert.ok(spawnSync(process.execPath, [VALIDADOR, v], { encoding: "utf8" }).status === 0, "nota con BOM");
 });
 
+test("herramientas: uso vacío pasa; clase vacía, valores fuera de lista y valoracion fuera de rango fallan", () => {
+  const herramienta = (campos) => {
+    const v = fs.mkdtempSync(path.join(tmp, "h-"));
+    fs.mkdirSync(path.join(v, "05 Herramientas"));
+    const fm = Object.entries({ tipo: "herramienta", clase: "skill", uso: '""', valoracion: "", ...campos }).map(([k, x]) => `${k}: ${x}`).join("\n");
+    fs.writeFileSync(path.join(v, "05 Herramientas", "H.md"), `---\n${fm}\n---\n`);
+    const r = spawnSync(process.execPath, [VALIDADOR, v], { encoding: "utf8" });
+    return { ok: r.status === 0, salida: r.stdout + r.stderr };
+  };
+  assert.ok(herramienta({}).ok, "uso y valoracion vacíos");
+  assert.ok(herramienta({ uso: "frecuente", valoracion: "5" }).ok);
+  for (const mal of [{ clase: '""' }, { clase: "libro" }, { uso: "a veces" }, { valoracion: "7" }, { valoracion: "0" }, { valoracion: "abc" }]) {
+    assert.ok(!herramienta(mal).ok, JSON.stringify(mal));
+  }
+  assert.match(herramienta({ valoracion: "7" }).salida, /valoracion: 7. debe ser un entero 1-5/);
+});
+
 test("sin ruta usa la raíz del propio repo, no la carpeta actual", () => {
   const r = spawnSync(process.execPath, [VALIDADOR], { cwd: tmp, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);

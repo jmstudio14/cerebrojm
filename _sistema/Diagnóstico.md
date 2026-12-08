@@ -60,19 +60,21 @@ else {
   ok("Copia de seguridad", dias <= 14, `hace ${dias} días${dias > 14 ? " — ejecuta respaldar.bat" : ""}`);
 }
 
-// 7. Proyectos
-const PERM = {
-  categoria: ["codigo", "personal", "creativo"],
-  estado: ["idea", "activo", "pausado", "bloqueado", "completado", "archivado"],
-  prioridad: ["alta", "media", "baja"],
-};
+// 7. Proyectos y herramientas, contra el esquema único (_sistema/esquema.json)
+let esquema = null;
+try { esquema = JSON.parse(await app.vault.adapter.read("_sistema/esquema.json")); } catch (e) {}
+ok("Esquema de metadatos", !!esquema, esquema ? "_sistema/esquema.json" : "no se puede leer _sistema/esquema.json");
+const vacio = (x) => x === undefined || x === null || x === "";
+const fallos = (p, reglas) => [
+  ...Object.entries(reglas.valores).filter(([k, vals]) => vacio(p[k]) ? !reglas.pueden_estar_vacios.includes(k) : !vals.includes(p[k])).map(([k]) => k),
+  ...Object.entries(reglas.rangos).filter(([k, [min, max]]) => vacio(p[k]) ? reglas.obligatorios.includes(k) : !(Number.isInteger(p[k]) && p[k] >= min && p[k] <= max)).map(([k]) => k),
+].map((k) => `${p.file.name}: ${k} = ${p[k] ?? "(vacío)"}`);
 const ps = dv.pages('"01 Proyectos"').where((p) => p.tipo === "proyecto");
-const malos = [];
-for (const p of ps) {
-  for (const [k, vals] of Object.entries(PERM)) if (!vals.includes(p[k])) malos.push(`${p.file.name}: ${k} = ${p[k] ?? "(vacío)"}`);
-  if (typeof p.progreso !== "number" || p.progreso < 0 || p.progreso > 100) malos.push(`${p.file.name}: progreso = ${p.progreso ?? "(vacío)"}`);
+if (esquema) for (const [tipo, carpeta, nombre] of [["proyecto", "01 Proyectos", "proyectos"], ["herramienta", "05 Herramientas", "herramientas"]]) {
+  const notas = dv.pages(`"${carpeta}"`).where((p) => p.tipo === tipo);
+  const malos = notas.array().flatMap((p) => fallos(p, esquema[tipo]));
+  ok(`Frontmatter de ${notas.length} ${nombre}`, notas.length === 0 ? null : malos.length === 0, notas.length === 0 ? `todavía no hay ${nombre} (escanear.bat)` : malos.length ? malos.join("<br>") : "todos válidos");
 }
-ok(`Frontmatter de ${ps.length} proyectos`, ps.length === 0 ? null : malos.length === 0, ps.length === 0 ? "todavía no hay proyectos (escanear.bat)" : malos.length ? malos.join("<br>") : "todos válidos");
 const pendientes = ps.where((p) => (p.etiquetas || []).includes("revisar")).length;
 ok("Proyectos por confirmar (`revisar`)", pendientes === 0 ? true : null, pendientes ? `${pendientes} pendientes: revísalos en la revisión semanal` : "ninguno");
 

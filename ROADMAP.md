@@ -13,7 +13,7 @@ La auditoría crítica actual está en [informe](docs/audit/INFORME-2026-12-08.m
 
 - Fecha de revisión: 2026-12-08.
 - Fase activa: **Consolidación del sistema**.
-- Siguiente acción: implementar el esquema único.
+- Siguiente acción: separar el modelo temporal (CON-02).
 - Estado: los defectos P0 conocidos están corregidos o tienen una mitigación probada.
 - Restricción: no ampliar funciones hasta cerrar los bloqueadores de consolidación.
 
@@ -53,7 +53,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 
 | ID | Bloqueador | Estado | Siguiente paso | Criterio de cierre |
 |---|---|---|---|---|
-| CON-01 | Esquema único de metadatos | Propuesta aceptada, no implementada | Crear `_sistema/esquema.json` y consumirlo desde el validador, el escáner y el Diagnóstico | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
+| CON-01 | Esquema único de metadatos | Implementada y probada (2026-12-08) | Abrir el Diagnóstico en Obsidian y comprobar las filas de proyectos y herramientas | El Panel, las plantillas y el validador leen los mismos valores y umbrales |
 | CON-02 | Modelo temporal | Propuesta aceptada, no implementada | Separar actividad, revisión y push | El Panel distingue última actividad, última revisión y último push |
 | CON-03 | Motor de calendario | Implementado parcialmente | Ejecutar el spike FEAT-014 y decidir el motor | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
 | CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
@@ -215,7 +215,7 @@ Cada elemento conserva su identificador técnico; este roadmap muestra solo la s
 | Acción | Estado | Evidencia o criterio |
 |---|---|---|
 | Resolver el modelo temporal | Pendiente | última actividad separada de revisión |
-| Resolver el esquema único | Pendiente | una fuente para valores y umbrales |
+| Resolver el esquema único | Probada; falta verlo en Obsidian | `_sistema/esquema.json` y `esquema.test.mjs` |
 | Resolver el motor iCalendar | Parcial | recurrencias abiertas y fechas límite probadas |
 | Completar la restauración real | Pendiente | simulacro de Windows documentado |
 | Endurecer la CI | Hecho | permisos de solo lectura, acciones por SHA y CI verde en las 4 combinaciones |
@@ -263,6 +263,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-11-27: auditoría técnica y backlog consolidados.
 - 2026-12-08: el escáner omite carpetas sin permisos (AUD-025) y no distingue mayúsculas en los nombres (AUD-023); el índice de herramientas marca valoraciones fuera de rango (AUD-022, parte 1).
 - 2026-12-08: CI con `permissions: contents: read`, acciones fijadas por SHA (v4.4.0), `timeout-minutes` y `concurrency` (CON-06, AUD-033).
+- 2026-12-08: esquema único `_sistema/esquema.json`. Lo leen el validador, `estado.mjs` y el Diagnóstico (que ya valida también las herramientas); el escáner valida el vault al terminar, y un test comprueba que el Panel, las plantillas y los textos de ayuda coinciden con él (CON-01, FEAT-012, AUD-022 parte 2, AUD-030).
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).

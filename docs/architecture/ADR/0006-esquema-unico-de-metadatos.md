@@ -1,6 +1,6 @@
 # ADR-0006 · Esquema único de metadatos
 
-- **Estado:** **Aceptada** (2026-11-26), tal como se propone; sin implementar, pendiente en FEAT-012 (Fase 1 congelada).
+- **Estado:** **Aceptada** (2026-11-26) e **implementada** (2026-12-08, FEAT-012). Las plantillas y los textos de ayuda que no pueden leer JSON son espejos comprobados por `_sistema/tests/esquema.test.mjs`.
 - **Fecha:** 2026-11-18
 - **Relacionado:** AUD-022, AUD-029, AUD-030
 
@@ -14,7 +14,7 @@ Los valores permitidos y los umbrales están repetidos en al menos seis sitios (
 - `CLAUDE.md`
 - `Guía rápida.md`
 
-Ya existe una divergencia: estancado a 14 días frente a 7 (AUD-029). Además, los datos reales del usuario nunca se validan en local (AUD-022).
+Ya hubo una divergencia: estancado a 14 días frente a 7 (AUD-029, corregida el 2026-11-20). Además, los datos reales del usuario nunca se validan en local (AUD-022).
 
 ## Decisión propuesta
 

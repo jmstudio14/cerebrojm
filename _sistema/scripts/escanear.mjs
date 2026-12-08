@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { escribirAtomico } from "./atomico.mjs";
 
@@ -508,6 +508,13 @@ async function main() {
   if (huerfanos.length) console.log(`ℹ Notas sin carpeta en este escaneo (no se tocan): ${huerfanos.join(", ")}`);
   if (omitidas.length) console.log(`⚠ Omitidas por no tener frontmatter (no se tocan): ${omitidas.join(", ")}`);
   if (cont.pc) console.log("→ Abre el Panel en Obsidian: los proyectos nuevos tienen la etiqueta `revisar`.");
+
+  // FEAT-012: valida todas las notas del vault contra el esquema, también las escritas a mano.
+  // Un error de datos no anula el escaneo: se muestra para corregirlo en la nota.
+  const v = spawnSync(process.execPath, [path.join(RAIZ_SCRIPT, "_sistema", "tests", "validar-vault.mjs"), VAULT], { encoding: "utf8" });
+  if (v.status === 0) console.log(v.stdout.trim());
+  else console.log(`⚠ Datos que no cumplen _sistema/esquema.json:
+${(v.stderr || v.stdout || String(v.error)).trim()}`);
 }
 
 main().catch((e) => { console.error("✗ Error en el escáner:", e.message); process.exit(1); });

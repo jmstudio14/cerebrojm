@@ -338,4 +338,15 @@ fs.realpathSync = (f, ...a) => {
   assert.deepEqual(fs.readdirSync(path.join(v, "01 Proyectos")), ["libre.md"]);
 });
 
+// FEAT-012: al terminar, el escáner valida las notas del vault (también las que no toca) y avisa sin abortar.
+test("al terminar valida las notas del vault y muestra los errores", () => {
+  const v = vaultNuevo();
+  fs.mkdirSync(path.join(v, "01 Proyectos"), { recursive: true });
+  fs.writeFileSync(path.join(v, "01 Proyectos", "a-mano.md"),
+    "---\ntipo: proyecto\ncategoria: codigo\nestado: inventado\nprioridad: media\nprogreso: 0\nultima_revision: 2026-11-18\nproxima_accion: \"\"\n---\n");
+  const r = spawnSync(process.execPath, [ESCANER, "--vault", v, "--carpetas", madre, "--hoy", "2026-11-18"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout + r.stderr, /a-mano\.md: `estado: inventado` no es válido/);
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

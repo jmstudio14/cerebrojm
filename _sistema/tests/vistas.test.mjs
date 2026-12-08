@@ -11,7 +11,7 @@ test("la vista de proyectos cubre todos los estados y solo usa campos de la plan
   assert.match(base, /file\.inFolder\("01 Proyectos"\)/);
   assert.match(base, /tipo == "proyecto"/);
 
-  const estados = JSON.parse(leer("_sistema/tests/validar-vault.mjs").match(/estado: (\[[^\]]*\])/)[1]);
+  const estados = JSON.parse(leer("_sistema/esquema.json")).proyecto.valores.estado;
   const formula = base.match(/^ {2}grupo: (.*)$/m)[1];
   assert.deepEqual(estados.filter((e) => !formula.includes(`· ${e}"`)), [], "estados sin grupo");
 

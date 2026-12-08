@@ -4,9 +4,9 @@
 //
 // Uso:  node _sistema/scripts/estado.mjs [--vault <ruta>] [--hoy AAAA-MM-DD]
 // Salida: JSON con el recuento por estado y las listas de proyectos activos o bloqueados
-// que están vencidos, bloqueados, sin próxima acción, estancados (más de 14 días sin
-// revisión), sin push (activos con `ultimo_push` de hace más de 30 días) o con el límite
-// cerca (menos de 14 días).
+// que están vencidos, bloqueados, sin próxima acción, estancados, sin push (activos con
+// `ultimo_push` antiguo) o con el límite cerca. Los días salen de `umbrales_dias` en
+// `_sistema/esquema.json`.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,9 @@ import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const arg = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const VAULT = path.resolve(arg("--vault") || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".."));
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const VAULT = path.resolve(arg("--vault") || path.join(DIR, "..", ".."));
+const U = JSON.parse(fs.readFileSync(path.join(DIR, "..", "esquema.json"), "utf8")).umbrales_dias;
 // Fecha local (toISOString daría la de UTC: el Panel usa la hora local).
 const HOY = arg("--hoy") || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const DIAS = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
@@ -48,9 +50,9 @@ for (const f of nombres) {
   if (vencido) motivos.push("vencidos");
   if (fm.estado === "bloqueado") motivos.push("bloqueados");
   if (!fm.proxima_accion) motivos.push("sin_proxima_accion");
-  if (!fm.ultima_revision || DIAS(HOY, fm.ultima_revision) > 14) motivos.push("estancados");
-  if (fm.estado === "activo" && fm.ultimo_push && DIAS(HOY, fm.ultimo_push) > 30) motivos.push("sin_push");
-  if (fm.fecha_limite && !vencido && DIAS(fm.fecha_limite, HOY) < 14) motivos.push("limite_cercano");
+  if (!fm.ultima_revision || DIAS(HOY, fm.ultima_revision) > U.estancado) motivos.push("estancados");
+  if (fm.estado === "activo" && fm.ultimo_push && DIAS(HOY, fm.ultimo_push) > U.sin_push) motivos.push("sin_push");
+  if (fm.fecha_limite && !vencido && DIAS(fm.fecha_limite, HOY) < U.limite_cercano) motivos.push("limite_cercano");
   for (const m of motivos) listas[m].push(nombre);
   if (motivos.length) atencion.add(nombre);
 }

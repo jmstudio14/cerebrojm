@@ -20,7 +20,8 @@
 | FEAT-007 | **Preparado, sin probar** (2026-11-25) | Obsidian Sync solo para capturar desde Android ([ADR-0008](../architecture/ADR/0008-sincronizacion-movil.md)) |
 | AUD-027 | **Superado** (2026-11-19) | `ultimo_push` es ahora un campo real, escrito por `repos.mjs` |
 | AUD-021 | **Parcial** | El Panel separa «estancado» y «sin push»; no hay una señal de actividad local (FEAT-001) |
-| AUD-022 | **Parcial** (2026-12-08) | Parte 1 hecha: en el índice de herramientas, una `valoracion` fuera de 1-5 o no numérica se marca con ⚠ en vez de romper la vista (test `indice-herramientas.test.mjs`; render en Obsidian sin probar). Falta la parte 2: validación local con FEAT-012 |
+| AUD-022 | **Hecho** (2026-12-08) | Parte 1: en el índice de herramientas, una `valoracion` fuera de 1-5 o no numérica se marca con ⚠ en vez de romper la vista (test `indice-herramientas.test.mjs`). Parte 2: el escáner y el Diagnóstico validan los datos locales con el esquema (FEAT-012). Render en Obsidian sin probar |
+| FEAT-012, AUD-030 | **Hecho** (2026-12-08) | `_sistema/esquema.json` es la única definición de valores, rangos y umbrales; lo leen el validador, `estado.mjs` y el Diagnóstico, y `esquema.test.mjs` comprueba el Panel, las plantillas y los textos de ayuda. Diagnóstico en Obsidian sin probar |
 | AUD-028 | **Parcial** (2026-11-25) | El README indica límites de recurrencia; no enumera los de AUD-012 y AUD-013 |
 | AUD-033 | **Hecho** (2026-12-08) | CI con matriz Ubuntu y Windows, `permissions: contents: read` y acciones fijadas por SHA |
 | AUD-039 | **Parcial** (2026-11-20) | CI en Windows hecha; faltan fixtures de algunos defectos |
