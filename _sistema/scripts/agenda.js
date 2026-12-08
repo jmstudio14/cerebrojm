@@ -33,13 +33,16 @@ function desescapar(s) {
 }
 
 // Desfase (ms) de una zona horaria IANA en un instante dado.
+// Un formateador por zona: crearlo es caro y ahora se llama una vez por ocurrencia.
+const formateadores = new Map();
 function desfaseZona(tz, instante) {
   try {
-    const f = new Intl.DateTimeFormat("en-US", {
+    if (!formateadores.has(tz)) formateadores.set(tz, new Intl.DateTimeFormat("en-US", {
       timeZone: tz, hourCycle: "h23",
       year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", second: "2-digit",
-    });
+    }));
+    const f = formateadores.get(tz);
     const p = Object.fromEntries(f.formatToParts(new Date(instante)).map((x) => [x.type, x.value]));
     const comoUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
     return comoUTC - instante;
@@ -48,22 +51,28 @@ function desfaseZona(tz, instante) {
   }
 }
 
+// «Hora de pared»: los campos de fecha y hora tal como se escriben, guardados como si fueran UTC.
+// `zona` es "Z" (UTC), una zona IANA (TZID) o null (hora flotante o día entero: la del equipo).
+function aInstante(pared, zona) {
+  if (zona === "Z") return new Date(pared);
+  if (zona) {
+    let t = pared - desfaseZona(zona, pared);
+    t = pared - desfaseZona(zona, t); // segunda pasada por cambios de horario
+    return new Date(t);
+  }
+  const d = new Date(pared);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
+}
+
 function parsearFecha(prop) {
   if (!prop) return null;
   const v = prop.valor.trim();
   const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
   if (!m) return null;
-  const [, Y, M, D, h, mi, s, z] = m;
-  if (!h) return { fecha: new Date(+Y, +M - 1, +D), todoElDia: true };
-  if (z) return { fecha: new Date(Date.UTC(+Y, +M - 1, +D, +h, +mi, +s)), todoElDia: false };
-  const tz = prop.params.TZID;
-  if (tz) {
-    const aprox = Date.UTC(+Y, +M - 1, +D, +h, +mi, +s);
-    let t = aprox - desfaseZona(tz, aprox);
-    t = aprox - desfaseZona(tz, t); // segunda pasada por cambios de horario
-    return { fecha: new Date(t), todoElDia: false };
-  }
-  return { fecha: new Date(+Y, +M - 1, +D, +h, +mi, +s), todoElDia: false };
+  const [, Y, M, D, h = 0, mi = 0, s = 0, z] = m;
+  const pared = Date.UTC(+Y, +M - 1, +D, +h, +mi, +s);
+  const zona = z ? "Z" : (m[4] && prop.params.TZID) || null;
+  return { fecha: aInstante(pared, zona), todoElDia: !m[4], pared, zona };
 }
 
 const claveDia = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -128,25 +137,9 @@ function parsearICS(texto) {
 }
 
 const DIAS_ICS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
-
-function conHora(base, dia) {
-  const d = new Date(dia);
-  d.setHours(base.getHours(), base.getMinutes(), base.getSeconds(), 0);
-  return d;
-}
-
-function nEsimoDiaSemana(anio, mes, diaSemana, n) {
-  if (n > 0) {
-    const primero = new Date(anio, mes, 1);
-    const offset = (diaSemana - primero.getDay() + 7) % 7;
-    const d = new Date(anio, mes, 1 + offset + (n - 1) * 7);
-    return d.getMonth() === mes ? d : null;
-  }
-  const ultimo = new Date(anio, mes + 1, 0);
-  const offset = (ultimo.getDay() - diaSemana + 7) % 7;
-  const d = new Date(anio, mes, ultimo.getDate() - offset + (n + 1) * 7);
-  return d.getMonth() === mes ? d : null;
-}
+const RE_BYDAY = /^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/;
+const DIA_MS = 86400000;
+const enteros = (v) => (v ? v.split(",").map((x) => parseInt(x, 10)).filter((x) => x) : null);
 
 const sinExcluidos = (ev, xs) => xs.filter((d) => !ev.exdates.includes(d.getTime()) && !ev.exdias.includes(claveDia(d)));
 
@@ -158,65 +151,93 @@ function expandir(ev, desde, hasta) {
   return sinExcluidos(ev, [...new Set(todos)].sort((a, b) => a - b).map((t) => new Date(t)));
 }
 
-// Devuelve los inicios (Date) de las ocurrencias de la regla que caen en [desde, hasta).
+// Días (1-31) de un mes que cumplen BYDAY (con o sin ordinal) y BYMONTHDAY; sin ninguno, `diaBase`.
+function diasDelMes(Y, M, byday, bymonthday, diaBase) {
+  const nDias = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate();
+  const delMes = bymonthday?.map((d) => (d < 0 ? nDias + 1 + d : d)).filter((d) => d >= 1 && d <= nDias);
+  if (!byday) return delMes ?? (diaBase <= nDias ? [diaBase] : []);
+  const dias = [];
+  for (const b of byday) {
+    const [, ord, dd] = b.match(RE_BYDAY);
+    const todos = [];
+    for (let d = 1; d <= nDias; d++) if (new Date(Date.UTC(Y, M, d)).getUTCDay() === DIAS_ICS[dd]) todos.push(d);
+    if (!ord) dias.push(...todos);
+    else { const x = +ord > 0 ? todos[+ord - 1] : todos[todos.length + +ord]; if (x) dias.push(x); }
+  }
+  return delMes ? dias.filter((d) => delMes.includes(d)) : dias;
+}
+
+// Inicios (Date) de las ocurrencias de la regla en [desde, hasta). La serie se calcula en la hora de
+// pared de DTSTART y cada ocurrencia se pasa a instante con su zona (AUD-011: TZID distinta del equipo).
 function expandirRegla(ev, desde, hasta) {
   const inicio = ev.inicio.fecha;
   if (!ev.rrule) return inicio < hasta ? [inicio] : [];
   const r = Object.fromEntries(ev.rrule.split(";").map((x) => x.split("=")));
   const freq = r.FREQ;
+  if (!["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq)) return inicio >= desde && inicio < hasta ? [inicio] : [];
   const intervalo = parseInt(r.INTERVAL || "1", 10);
   const cuenta = r.COUNT ? parseInt(r.COUNT, 10) : Infinity;
   // Un UNTIL mal formado se ignora (la serie sigue): lanzar aquí rompería toda la agenda.
   const hastaRegla = r.UNTIL ? (parsearFecha({ params: {}, valor: r.UNTIL })?.fecha ?? null) : null;
   const byday = r.BYDAY ? r.BYDAY.split(",") : null;
-  if (byday?.some((b) => !/^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/.test(b))) throw new Error(`BYDAY no válido: ${r.BYDAY}`);
+  if (byday?.some((b) => !RE_BYDAY.test(b))) throw new Error(`BYDAY no válido: ${r.BYDAY}`);
+  const diasSemana = byday?.map((b) => DIAS_ICS[b.slice(-2)]);
+  const bymonth = enteros(r.BYMONTH)?.map((m) => m - 1);
+  const bymonthday = enteros(r.BYMONTHDAY);
+  const bysetpos = enteros(r.BYSETPOS);
   const limite = hastaRegla && hastaRegla < hasta ? new Date(hastaRegla.getTime() + 1) : hasta;
+
+  const p0 = new Date(ev.inicio.pared);
+  const [Y0, M0, D0] = [p0.getUTCFullYear(), p0.getUTCMonth(), p0.getUTCDate()];
+  const hora = ((ev.inicio.pared % DIA_MS) + DIA_MS) % DIA_MS;
+  const dia = (Y, M, D) => Date.UTC(Y, M, D);
+
+  // Los días (en hora de pared, a las 00:00) del periodo número `paso` de la serie.
+  const periodo = (paso) => {
+    if (freq === "DAILY") {
+      const d = new Date(dia(Y0, M0, D0 + paso * intervalo));
+      const vale = (!diasSemana || diasSemana.includes(d.getUTCDay()))
+        && (!bymonth || bymonth.includes(d.getUTCMonth()))
+        && (!bymonthday || diasDelMes(d.getUTCFullYear(), d.getUTCMonth(), null, bymonthday).includes(d.getUTCDate()));
+      return vale ? [d.getTime()] : [];
+    }
+    if (freq === "WEEKLY") {
+      const lunes = D0 - ((p0.getUTCDay() + 6) % 7) + paso * 7 * intervalo;
+      return (diasSemana ?? [p0.getUTCDay()])
+        .map((dw) => dia(Y0, M0, lunes + ((dw + 6) % 7)))
+        .filter((t) => !bymonth || bymonth.includes(new Date(t).getUTCMonth()));
+    }
+    if (freq === "MONTHLY") {
+      const m = new Date(dia(Y0, M0 + paso * intervalo, 1));
+      if (bymonth && !bymonth.includes(m.getUTCMonth())) return [];
+      return diasDelMes(m.getUTCFullYear(), m.getUTCMonth(), byday, bymonthday, D0).map((d) => dia(m.getUTCFullYear(), m.getUTCMonth(), d));
+    }
+    // YEARLY. shortcut: sin BYMONTH, BYDAY y BYMONTHDAY se aplican al mes de DTSTART, no al año entero; ampliar si aparece un caso real.
+    const Y = Y0 + paso * intervalo;
+    return (bymonth ?? [M0]).flatMap((M) => diasDelMes(Y, M, byday, bymonthday, D0).map((d) => dia(Y, M, d)));
+  };
+
+  // Sin COUNT se empieza cerca de `desde`: con el tope de periodos, una serie de hace años desaparecería (AUD-017).
+  let pasoIni = 0;
+  if (cuenta === Infinity) {
+    const d = new Date(desde.getTime());
+    const meses = (d.getUTCFullYear() - Y0) * 12 + d.getUTCMonth() - M0;
+    const transcurrido = { DAILY: (desde - inicio) / DIA_MS, WEEKLY: (desde - inicio) / (7 * DIA_MS), MONTHLY: meses, YEARLY: meses / 12 }[freq];
+    pasoIni = Math.max(0, Math.floor(transcurrido / intervalo) - 2);
+  }
 
   const out = [];
   let n = 0;
-  const empujar = (d) => {
-    if (d < inicio) return true;
-    if (d >= limite || n >= cuenta) return false;
-    n++;
-    if (d >= desde) out.push(d);
-    return true;
-  };
-
-  // DAILY sin COUNT: se salta a cerca de `desde` (con el tope de pasos, una serie de hace años desaparecería).
-  const pasoIni = freq === "DAILY" && cuenta === Infinity ? Math.max(0, Math.floor((desde - inicio) / (86400000 * intervalo)) - 2) : 0;
   for (let paso = pasoIni; paso < pasoIni + 5000; paso++) {
-    let candidatos = [];
-    if (freq === "DAILY") {
-      const d = new Date(inicio); d.setDate(d.getDate() + paso * intervalo);
-      candidatos = [d];
-    } else if (freq === "WEEKLY") {
-      const lunes = new Date(inicio);
-      lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7) + paso * 7 * intervalo);
-      const dias = byday ? byday.map((b) => DIAS_ICS[b.slice(-2)]) : [inicio.getDay()];
-      candidatos = dias
-        .map((dw) => { const d = new Date(lunes); d.setDate(d.getDate() + ((dw + 6) % 7)); return conHora(inicio, d); })
-        .sort((a, b) => a - b);
-    } else if (freq === "MONTHLY") {
-      const base = new Date(inicio.getFullYear(), inicio.getMonth() + paso * intervalo, 1);
-      if (byday) {
-        candidatos = byday.map((b) => {
-          const m = b.match(/^([+-]?\d+)?([A-Z]{2})$/);
-          const nth = m && m[1] ? parseInt(m[1], 10) : (r.BYSETPOS ? parseInt(r.BYSETPOS, 10) : 1);
-          const d = nEsimoDiaSemana(base.getFullYear(), base.getMonth(), DIAS_ICS[m[2]], nth);
-          return d && conHora(inicio, d);
-        }).filter(Boolean).sort((a, b) => a - b);
-      } else {
-        const dia = r.BYMONTHDAY ? parseInt(r.BYMONTHDAY, 10) : inicio.getDate();
-        const d = new Date(base.getFullYear(), base.getMonth(), dia);
-        if (d.getMonth() === base.getMonth()) candidatos = [conHora(inicio, d)];
-      }
-    } else if (freq === "YEARLY") {
-      const d = new Date(inicio); d.setFullYear(inicio.getFullYear() + paso * intervalo);
-      if (d.getMonth() === inicio.getMonth()) candidatos = [d];
-    } else {
-      return inicio >= desde && inicio < hasta ? [inicio] : [];
+    let dias = [...new Set(periodo(paso))].sort((a, b) => a - b);
+    if (bysetpos) dias = bysetpos.map((i) => (i > 0 ? dias[i - 1] : dias[dias.length + i])).filter((t) => t !== undefined).sort((a, b) => a - b);
+    for (const t of dias) {
+      const d = aInstante(t + hora, ev.inicio.zona);
+      if (d < inicio) continue;
+      if (d >= limite || n >= cuenta) return sinExcluidos(ev, out);
+      n++;
+      if (d >= desde) out.push(d);
     }
-    for (const c of candidatos) if (!empujar(c)) return sinExcluidos(ev, out);
   }
   return sinExcluidos(ev, out);
 }
@@ -368,11 +389,16 @@ if (typeof dv !== "undefined") {
       return s.charAt(0).toUpperCase() + s.slice(1);
     };
 
+    // Un evento de varios días sale en cada día que ocupa dentro del rango (AUD-036).
     const grupos = new Map();
     for (const it of items) {
-      const k = Math.max(claveDia(it.inicio), hoy.getTime());
-      if (!grupos.has(k)) grupos.set(k, []);
-      grupos.get(k).push(it);
+      const ultimo = it.fin ? claveDia(Math.max(it.fin - 1, it.inicio)) : 0;
+      const d = new Date(Math.max(claveDia(it.inicio), hoy.getTime()));
+      do {
+        if (!grupos.has(d.getTime())) grupos.set(d.getTime(), []);
+        grupos.get(d.getTime()).push(it);
+        d.setDate(d.getDate() + 1);
+      } while (d.getTime() <= ultimo && d < hasta);
     }
     for (const k of [...grupos.keys()].sort((a, b) => a - b)) {
       const lista = grupos.get(k).sort((a, b) => (b.todoElDia - a.todoElDia) || (a.inicio - b.inicio));

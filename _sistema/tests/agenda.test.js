@@ -253,40 +253,49 @@ test("AUD-010: el render avisa de cuántos eventos se ignoraron y muestra el res
   assert.ok(salida.includes("📅 Todo el día · **Prueba**"), salida.join("\n"));
 });
 
-// --- RED pendientes de FEAT-014 (ADR-0002): fallan con el lector propio y se ejecutan como `todo`. ---
-// Cuando se elija el motor, se quita `todo` del caso que pase a estar corregido.
-const pendiente = (aud) => ({ todo: `${aud}: pendiente del motor iCalendar (FEAT-014)` });
+// --- Recurrencias de la auditoría (AUD-011, 012, 013, 017, 018) y eventos de varios días (AUD-036) ---
 
-test("AUD-011: una serie con TZID de Nueva York sigue su hora local, no la del equipo", pendiente("AUD-011"), () => {
+test("AUD-011: una serie con TZID de Nueva York sigue su hora local, no la del equipo", () => {
   const ics = evento("DTSTART;TZID=America/New_York:20261019T090000", "RRULE:FREQ=WEEKLY;COUNT=4");
   const horas = ocurrencias(parsearICS(ics), new Date(2026, 9, 19), new Date(2026, 10, 16)).map((o) => o.inicio.toISOString());
   // Europa cambia de hora el 25-oct y Nueva York el 1-nov: entre medias, 09:00 en NY siguen siendo las 13:00Z.
   assert.deepEqual(horas, ["2026-10-19T13:00:00.000Z", "2026-10-26T13:00:00.000Z", "2026-11-02T14:00:00.000Z", "2026-11-09T14:00:00.000Z"]);
 });
 
-test("AUD-012: BYSETPOS con varios BYDAY da una ocurrencia al mes", pendiente("AUD-012"), () => {
+test("AUD-012: BYSETPOS con varios BYDAY da una ocurrencia al mes", () => {
   const laborables = (pos) => dias(evento("DTSTART:20261030T090000Z", `RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=${pos}`), new Date(2026, 10, 1), new Date(2027, 0, 1));
   assert.deepEqual(laborables(-1), ["2026-11-30", "2026-12-31"], "último laborable");
   assert.deepEqual(laborables(1), ["2026-11-02", "2026-12-01"], "primer laborable");
   assert.deepEqual(laborables(2), ["2026-11-03", "2026-12-02"], "segundo laborable");
 });
 
-test("AUD-013: DAILY respeta BYDAY", pendiente("AUD-013"), () => {
+test("AUD-013: DAILY respeta BYDAY", () => {
   const ics = evento("DTSTART:20261116T090000Z", "RRULE:FREQ=DAILY;BYDAY=MO,WE,FR");
   assert.deepEqual(dias(ics, new Date(2026, 10, 16), new Date(2026, 10, 23)), ["2026-11-16", "2026-11-18", "2026-11-20"]);
 });
 
-test("AUD-017: una serie WEEKLY de hace más de 5000 semanas sigue apareciendo", pendiente("AUD-017"), () => {
+test("AUD-017: una serie WEEKLY de hace más de 5000 semanas sigue apareciendo", () => {
   const ics = evento("DTSTART:19000101T120000Z", "RRULE:FREQ=WEEKLY;BYDAY=MO");
   assert.deepEqual(dias(ics, new Date(2026, 10, 16), new Date(2026, 10, 23)), ["2026-11-16"]);
 });
 
-test("AUD-018: YEARLY con BYMONTH y BYDAY (último domingo de marzo)", pendiente("AUD-018"), () => {
+test("AUD-018: YEARLY con BYMONTH y BYDAY (último domingo de marzo)", () => {
   const ics = evento("DTSTART:20260329T090000Z", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU");
   assert.deepEqual(dias(ics, new Date(2027, 0, 1), new Date(2029, 0, 1)), ["2027-03-28", "2028-03-26"]);
 });
 
-test("AUD-036: un evento de varios días aparece en cada día que ocupa", pendiente("AUD-036"), async (t) => {
+test("MONTHLY con BYDAY sin ordinal da todos esos días del mes", () => {
+  const ics = evento("DTSTART:20261103T090000Z", "RRULE:FREQ=MONTHLY;BYDAY=TU");
+  assert.deepEqual(dias(ics, new Date(2026, 10, 1), new Date(2026, 11, 1)), ["2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24"]);
+});
+
+test("una serie en UTC mantiene la hora UTC al cambiar el horario del equipo", () => {
+  const ics = evento("DTSTART:20261019T090000Z", "RRULE:FREQ=WEEKLY;COUNT=3");
+  const horas = ocurrencias(parsearICS(ics), new Date(2026, 9, 19), new Date(2026, 10, 10)).map((o) => o.inicio.toISOString());
+  assert.deepEqual(horas, ["2026-10-19T09:00:00.000Z", "2026-10-26T09:00:00.000Z", "2026-11-02T09:00:00.000Z"]);
+});
+
+test("AUD-036: un evento de varios días aparece en cada día que ocupa", async (t) => {
   const previas = ["requestUrl", "localStorage"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
   t.after(() => previas.forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k])));
   const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
