@@ -96,5 +96,18 @@ const ghEstado = await new Promise((resolver) => {
 ok("GitHub CLI (`gh`) con sesión", ghEstado === "ok" ? true : null,
   ghEstado === "ok" ? "sesión iniciada" : ghEstado === "sin sesión" ? "sin sesión: ejecuta `gh auth login` (opcional, README paso 7)" : "no instalado o no se pudo comprobar (opcional, README paso 7)");
 
+// 10. Última ejecución de repos.mjs (repos.bat o la tarea programada diaria), guardada por el propio script
+let textoRepos = null, repos = null;
+try { textoRepos = await app.vault.adapter.read("_sistema/config/repos.local.json"); } catch (e) { /* aún no existe */ }
+try { repos = textoRepos === null ? null : JSON.parse(textoRepos); } catch (e) { repos = { ilegible: e.message }; }
+if (repos?.ilegible) ok("Estado de repos (`repos.bat`)", false, `_sistema/config/repos.local.json no se puede leer (${repos.ilegible}): vuelve a ejecutar repos.bat`);
+else if (!repos?.ultimo) ok("Estado de repos (`repos.bat`)", null, "nunca: ejecuta repos.bat (opcional, README paso 7)");
+else {
+  const dias = Math.floor((Date.now() - Date.parse(repos.ultimo)) / 86400000);
+  const cuando = dias === 0 ? "hoy" : dias === 1 ? "hace 1 día" : `hace ${dias} días`;
+  if (!repos.ok) ok("Estado de repos (`repos.bat`)", false, `${cuando} falló: ${repos.error}`);
+  else ok("Estado de repos (`repos.bat`)", dias <= 8 ? true : null, dias <= 8 ? `${cuando}, sin errores` : `${cuando}: ¿sigue activa la tarea programada? (README paso 7)`);
+}
+
 dv.table(["", "Comprobación", "Detalle"], filas);
 ```

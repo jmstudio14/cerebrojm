@@ -258,7 +258,7 @@ Get-ScheduledTaskInfo -TaskName "cerebrojm - estado de repos"                   
 Unregister-ScheduledTask -TaskName "cerebrojm - estado de repos" -Confirm:$false   # borrarla
 ```
 
-`StartWhenAvailable` recupera la ejecución si el PC estaba apagado a esa hora. Como las notas de `01 Proyectos/` **no están en Git**, no hay conflictos con Obsidian Git; el único roce posible es editar una nota en Obsidian en el mismo instante, y por eso el script solo cambia esas dos líneas.
+`StartWhenAvailable` recupera la ejecución si el PC estaba apagado a esa hora. Cada ejecución, a mano o programada, guarda su resultado en `_sistema/config/repos.local.json` (ignorado por Git), y el Diagnóstico muestra cuándo fue la última y si falló, con la causa. Como las notas de `01 Proyectos/` **no están en Git**, no hay conflictos con Obsidian Git; el único roce posible es editar una nota en Obsidian en el mismo instante, y por eso el script solo cambia esas dos líneas.
 
 ### 8 · Capturar desde el móvil (opcional)
 

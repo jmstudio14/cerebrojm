@@ -23,6 +23,7 @@ const PERSONALES = [
   "_sistema/adjuntos/captura.png",
   "_sistema/config/escaner.local.json",
   "_sistema/config/respaldo.local.json",
+  "_sistema/config/repos.local.json",
   ".obsidian/plugins/obsidian-full-calendar/data.json",
   ".obsidian/sync.json",
   "Sin título.md", // nota creada en la raíz, p. ej. desde el móvil (ADR-0008)

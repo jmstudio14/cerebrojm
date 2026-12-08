@@ -57,7 +57,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 | CON-02 | Modelo temporal | Implementada y probada en el vault (2026-12-08) | Ver el Panel en Obsidian y añadir «sin actividad» a `cerebrojm-app` | El Panel distingue última actividad, última revisión y último push |
 | CON-03 | Motor de calendario | Implementada y probada: motor propio (ADR-0002) con AUD-010 a 018 y 036 corregidos (2026-12-08) | Ver la agenda del Panel en Obsidian con un calendario que tenga eventos | Las recurrencias abiertas pasan en pruebas y no rompen el resto |
 | CON-04 | Copia y restauración | Implementada y probada localmente | Hacer un simulacro real en Windows | La restauración reproduce los archivos sin perder cambios posteriores |
-| CON-05 | Diagnóstico de `repos.mjs` | Sin implementar | Añadir el estado de la tarea programada y su última ejecución | El Diagnóstico informa de un fallo real sin dar un resultado falso |
+| CON-05 | Diagnóstico de `repos.mjs` | Implementada y probada (2026-12-08) | Ver la fila «Estado de repos» del Diagnóstico en Obsidian tras ejecutar `repos.bat` | El Diagnóstico informa de un fallo real sin dar un resultado falso |
 | CON-06 | CI | Verificada (2026-12-08) | Ninguno; escaneo de secretos opcional sin decidir | La CI usa el menor permiso necesario y el workflow es reproducible |
 | CON-07 | Evidencia de fases | Dispersa | Asociar cada criterio abierto con una prueba o registro | Cada fase cerrada tiene una prueba y una fecha verificables |
 | CON-08 | Fuente del roadmap | Aprobada como mejora | Mantener este documento como estado operativo | Los documentos históricos no contradicen el estado actual |
@@ -271,6 +271,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: spike FEAT-014 en Obsidian. ical.js carga en DataviewJS (43,6 ms). El calendario real llega vacío (0 eventos), así que la comparación se hizo con 1000 eventos sintéticos: mismas 4750 ocurrencias, 358 ms el lector propio frente a 2062 ms ical.js. Propuesta en ADR-0002: mantener el lector propio.
 - 2026-12-08: decisión del motor (ADR-0002): se mantiene el lector propio. ical.js y la nota del spike se retiran del repo.
 - 2026-12-08: la agenda calcula cada serie en la hora de pared de su zona y soporta `BYSETPOS`, `BYDAY` en `DAILY` y `BYMONTH` en `YEARLY`; las series antiguas ya no desaparecen y un evento de varios días sale en cada día (AUD-011, 012, 013, 017, 018, 036, AUD-028). Es unas 3,7 veces más rápida con 1000 eventos.
+- 2026-12-08: `repos.mjs` guarda cada ejecución (hora, resultado y causa del fallo, también sin sesión de `gh`) en `_sistema/config/repos.local.json`, y el Diagnóstico la muestra en «Estado de repos» (CON-05).
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).

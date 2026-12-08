@@ -5,7 +5,8 @@
 //
 // Uso:  node _sistema/scripts/repos.mjs [--vault <ruta>]
 // Salida: resumen en stdout. Si falla algún repo, la nota queda intacta, se lista la
-// causa en stderr y el código de salida es 1.
+// causa en stderr y el código de salida es 1. Cada ejecución guarda su resultado en
+// _sistema/config/repos.local.json, que lee el Diagnóstico.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -28,6 +29,18 @@ const gh = (a) => FAKE
 const causa = (e) => e.code === "ETIMEDOUT"
   ? `gh no respondió en ${TIMEOUT_MS / 1000} s`
   : String(e.stderr || e.message).trim().replace(/\s*\r?\n\s*/g, " ");
+
+// Última ejecución, para el Diagnóstico (CON-05). Ignorado por Git: puede nombrar proyectos y repos.
+const REGISTRO = path.join(VAULT, "_sistema", "config", "repos.local.json");
+function registrar(error) {
+  try {
+    fs.mkdirSync(path.dirname(REGISTRO), { recursive: true });
+    escribirAtomico(REGISTRO, JSON.stringify({ ultimo: new Date().toISOString(), ok: !error, error: error || null }, null, 2) + "\n");
+  } catch (e) {
+    console.error(`✗ No se pudo guardar el estado en ${REGISTRO}: ${e.message}`);
+    process.exitCode = 1;
+  }
+}
 
 // ---------------------------------------------------------------- frontmatter
 function partir(texto) {
@@ -65,11 +78,13 @@ function consultar(owner, repo) {
 try {
   gh(["auth", "status"]);
 } catch (e) {
-  console.error(e.code === "ENOENT"
-    ? "✗ No se encuentra `gh`. Instala la CLI de GitHub: https://cli.github.com"
+  const mensaje = e.code === "ENOENT"
+    ? "No se encuentra `gh`. Instala la CLI de GitHub: https://cli.github.com"
     : e.code === "ETIMEDOUT"
-      ? `✗ ${causa(e)} al comprobar la sesión.`
-      : `✗ \`gh\` no tiene sesión iniciada: ejecuta \`gh auth login\`. ${causa(e)}`);
+      ? `${causa(e)} al comprobar la sesión.`
+      : `\`gh\` no tiene sesión iniciada: ejecuta \`gh auth login\`. ${causa(e)}`;
+  console.error("✗ " + mensaje);
+  registrar(mensaje);
   process.exit(1);
 }
 
@@ -106,3 +121,4 @@ if (fallos.length) {
   console.error(`✗ ${fallos.length} repo(s) sin comprobar; su nota no se ha tocado:\n` + fallos.map((x) => "  - " + x).join("\n"));
   process.exitCode = 1;
 }
+registrar(fallos.length ? `${fallos.length} repo(s) sin comprobar: ${fallos.join("; ")}` : null);

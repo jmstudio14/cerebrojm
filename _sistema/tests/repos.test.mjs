@@ -157,4 +157,44 @@ test("si la nota cambia durante la consulta, no se pisa, se avisa y sale con 1",
   assert.deepEqual(fs.readdirSync(path.join(vault, "01 Proyectos")), ["uno.md"]);
 });
 
+// --- CON-05: registro de la última ejecución para el Diagnóstico ---
+const registro = (vault) => JSON.parse(fs.readFileSync(path.join(vault, "_sistema", "config", "repos.local.json"), "utf8"));
+const reciente = (iso) => Math.abs(Date.now() - Date.parse(iso)) < 60000;
+
+test("CON-05: una ejecución correcta deja ok y la hora en repos.local.json", () => {
+  const vault = vaultCon({ uno: nota("https://github.com/usuario/uno") });
+  assert.equal(ejecutar(vault).status, 0);
+  const r = registro(vault);
+  assert.equal(r.ok, true);
+  assert.equal(r.error, null);
+  assert.ok(reciente(r.ultimo), r.ultimo);
+  assert.deepEqual(fs.readdirSync(path.join(vault, "_sistema", "config")), ["repos.local.json"]);
+});
+
+test("CON-05: un repo que falla queda en el registro con su causa", () => {
+  const vault = vaultCon({ roto: nota("https://github.com/usuario/roto"), uno: nota("https://github.com/usuario/uno") });
+  assert.equal(ejecutar(vault).status, 1);
+  const r = registro(vault);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /roto \(usuario\/roto\).*Could not resolve to a Repository/);
+  assert.ok(reciente(r.ultimo));
+});
+
+test("CON-05: sin sesión de gh también se registra el fallo", () => {
+  const vault = vaultCon({ uno: nota("https://github.com/usuario/uno") });
+  assert.equal(ejecutar(vault, { FAKE_SIN_SESION: "1" }).status, 1);
+  const r = registro(vault);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /gh auth login/);
+});
+
+test("CON-05: si no se puede guardar el registro, se avisa y sale con 1", () => {
+  const vault = vaultCon({ uno: nota("https://github.com/usuario/uno") });
+  fs.mkdirSync(path.join(vault, "_sistema", "config", "repos.local.json"), { recursive: true }); // un directorio en su lugar
+  const r = ejecutar(vault);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /No se pudo guardar el estado/);
+  assert.match(leer(vault, "uno"), /^ultimo_push: 2026-11-10$/m);
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
