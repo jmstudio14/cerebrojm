@@ -22,7 +22,7 @@
 | AUD-021 | **Parcial** | El Panel separa «estancado» y «sin push»; no hay una señal de actividad local (FEAT-001) |
 | AUD-022 | **Parcial** (2026-12-08) | Parte 1 hecha: en el índice de herramientas, una `valoracion` fuera de 1-5 o no numérica se marca con ⚠ en vez de romper la vista (test `indice-herramientas.test.mjs`; render en Obsidian sin probar). Falta la parte 2: validación local con FEAT-012 |
 | AUD-028 | **Parcial** (2026-11-25) | El README indica límites de recurrencia; no enumera los de AUD-012 y AUD-013 |
-| AUD-033 | **Parcial** (2026-11-20) | CI con matriz Ubuntu y Windows; faltan `permissions` y acciones fijadas por SHA |
+| AUD-033 | **Hecho** (2026-12-08) | CI con matriz Ubuntu y Windows, `permissions: contents: read` y acciones fijadas por SHA |
 | AUD-039 | **Parcial** (2026-11-20) | CI en Windows hecha; faltan fixtures de algunos defectos |
 | AUD-005 | **Parcial: riesgo aceptado** | Repo nuevo `cerebrojm` limpio y verificado (todas sus referencias). El repo antiguo `cerebrojm-antiguo` (privado, con el historial previo) no se ha borrado por decisión del usuario; riesgo bajo mientras siga siendo privado |
 

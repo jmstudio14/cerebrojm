@@ -90,7 +90,7 @@ Lista de comprobación manual, que se firma en el PR correspondiente:
 
 ## 7. Cambios propuestos en la CI (aplicados en parte)
 
-Aplicados: matriz Ubuntu y Windows, Node 22 y 24, y todos los tests por patrón. Pendientes: `permissions`, acciones fijadas por SHA y la coherencia contra un esquema. Lo que sigue es la propuesta original.
+Aplicados: matriz Ubuntu y Windows, Node 22 y 24, todos los tests por patrón, `permissions` y acciones fijadas por SHA (2026-12-08). Pendiente: la coherencia contra un esquema. Lo que sigue es la propuesta original.
 
 ```yaml
 permissions:
