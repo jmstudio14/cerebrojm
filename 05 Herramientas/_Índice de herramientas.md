@@ -10,7 +10,7 @@ Skills, agentes, plugins y MCP que uso con Claude. Nueva: crea una nota aquí y 
 const hs = dv.pages('"05 Herramientas"').where(h => h.tipo === "herramienta");
 const CLASES = [["skill", "🧩 Skills"], ["mcp", "🔌 Servidores MCP"], ["plugin", "📦 Plugins"], ["agente", "🤖 Agentes"]];
 const USO = { frecuente: 1, ocasional: 2, probando: 3, descartada: 9 };
-const estrellas = v => v ? "★".repeat(v) + "☆".repeat(5 - v) : "—";
+const estrellas = v => v == null || v === "" ? "—" : Number.isInteger(v) && v >= 1 && v <= 5 ? "★".repeat(v) + "☆".repeat(5 - v) : `⚠ ${v}`;
 const origen = h => h.origen ? `[enlace](${h.origen})` : "por confirmar";
 dv.paragraph(`**${hs.length}** herramientas · ` + CLASES.map(([c, t]) => `${t.split(" ")[0]} ${hs.where(h => h.clase === c).length}`).join(" · "));
 for (const [clase, titulo] of CLASES) {
