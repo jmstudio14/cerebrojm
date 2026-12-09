@@ -128,7 +128,7 @@ Actualizada el 2026-12-08. Cada criterio de cierre de `ROADMAP.md` con la prueba
 | CON-06 CI | La propia CI: Ubuntu y Windows, Node 22 y 24 | 2026-12-08: CI en verde en las 4 combinaciones | — |
 | CON-07 Evidencia de fases | — | 2026-12-08: esta tabla | Mantenerla al cambiar el estado de un criterio |
 | CON-08 Fuente del roadmap | — | 2026-12-08: `ROADMAP.md` operativo; informe en `docs/audit/INFORME-2026-12-08.md` | — |
-| CON-09 Privacidad e historial | `coherencia.test.mjs` (4: zona personal ignorada, nada personal versionado) | — | Decidir sobre el repositorio antiguo (AUD-005) o aceptar el riesgo por escrito en ADR-0001 |
+| CON-09 Privacidad e historial | `coherencia.test.mjs` (4: zona personal ignorada, nada personal versionado) | 2026-12-09: `cerebrojm-antiguo` borrado (404 con `gh api`); 10 referencias de `cerebrojm` revisadas con `git ls-remote` y `gh api .../git/trees`, sin datos personales | — |
 
 ### Fases
 

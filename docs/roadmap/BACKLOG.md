@@ -27,7 +27,7 @@
 | AUD-028 | **Hecho** (2026-12-08) | El README enumera lo que soporta la agenda y sus límites reales |
 | AUD-033 | **Hecho** (2026-12-08) | CI con matriz Ubuntu y Windows, `permissions: contents: read` y acciones fijadas por SHA |
 | AUD-039 | **Parcial** (2026-11-20) | CI en Windows hecha; faltan fixtures de algunos defectos |
-| AUD-005 | **Parcial: riesgo aceptado** | Repo nuevo `cerebrojm` limpio y verificado (todas sus referencias). El repo antiguo `cerebrojm-antiguo` (privado, con el historial previo) no se ha borrado por decisión del usuario; riesgo bajo mientras siga siendo privado |
+| AUD-005 | **Hecho** (2026-12-09) | El usuario borró `cerebrojm-antiguo` (`gh api repos/jmstudio14/cerebrojm-antiguo` devuelve 404). Las 10 referencias de `cerebrojm` revisadas con `git ls-remote` y el árbol de cada una: solo índices, `.gitkeep` y una plantilla de bandeja de entrada sin datos personales |
 
 ## Prioridades
 

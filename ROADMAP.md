@@ -61,7 +61,7 @@ Estos elementos tienen prioridad sobre nuevas fases.
 | CON-06 | CI | Verificada (2026-12-08) | Ninguno; escaneo de secretos opcional sin decidir | La CI usa el menor permiso necesario y el workflow es reproducible |
 | CON-07 | Evidencia de fases | Implementada (2026-12-08): [matriz criterio → evidencia](docs/testing/QUALITY-STRATEGY.md#8-matriz-criterio--evidencia-con-07) | Mantenerla al cambiar el estado de un criterio | Cada fase cerrada tiene una prueba y una fecha verificables |
 | CON-08 | Fuente del roadmap | Aprobada como mejora | Mantener este documento como estado operativo | Los documentos históricos no contradicen el estado actual |
-| CON-09 | Privacidad e historial antiguo | Implementada, riesgo aceptado | Completar o formalizar la decisión sobre el repositorio antiguo | No quedan referencias personales accesibles o el riesgo se acepta por escrito |
+| CON-09 | Privacidad e historial antiguo | Verificada (2026-12-09): `cerebrojm-antiguo` borrado | Ninguno | No quedan referencias personales accesibles o el riesgo se acepta por escrito |
 
 **Orden recomendado:**
 
@@ -273,6 +273,7 @@ Las ideas sin una necesidad real no pasan a una fase.
 - 2026-12-08: la agenda calcula cada serie en la hora de pared de su zona y soporta `BYSETPOS`, `BYDAY` en `DAILY` y `BYMONTH` en `YEARLY`; las series antiguas ya no desaparecen y un evento de varios días sale en cada día (AUD-011, 012, 013, 017, 018, 036, AUD-028). Es unas 3,7 veces más rápida con 1000 eventos.
 - 2026-12-08: `repos.mjs` guarda cada ejecución (hora, resultado y causa del fallo, también sin sesión de `gh`) en `_sistema/config/repos.local.json`, y el Diagnóstico la muestra en «Estado de repos» (CON-05).
 - 2026-12-08: matriz criterio → evidencia en QUALITY-STRATEGY (CON-07) y procedimiento del simulacro de restauración en `docs/testing/SIMULACRO-RESTAURACION.md`, probado con Node sobre un vault sintético (CON-04, pendiente el simulacro real).
+- 2026-12-09: el usuario borra el repositorio privado `cerebrojm-antiguo` (404 comprobado con `gh api`); desaparecen la rama de respaldo y las referencias `refs/pull/*` antiguas. Las 10 referencias del repo `cerebrojm` solo contienen índices, `.gitkeep` y una plantilla de bandeja de entrada (AUD-005, CON-09).
 - 2026-12-08: el roadmap pasa a estado operativo y el informe crítico queda en `docs/audit/` como referencia.
 
 El historial detallado de correcciones se conserva en las entradas históricas del repositorio y en [BACKLOG](docs/roadmap/BACKLOG.md).

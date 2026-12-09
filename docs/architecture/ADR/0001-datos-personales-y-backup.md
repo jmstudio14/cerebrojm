@@ -26,7 +26,7 @@
    - conserva las N últimas copias;
    - incluye `restaurar.bat`, que recupera la copia sin sobrescribir archivos más recientes sin confirmación.
 
-3. **Limpieza en GitHub (AUD-005):** opción elegida: **repositorio nuevo y limpio**. El usuario renombra el actual a `cerebrojm-antiguo`, crea uno vacío `cerebrojm`, se migran las ramas limpias, se verifican todas las referencias y se borra el antiguo. El proxy de Git del entorno de trabajo no permite borrar la rama de respaldo; desaparece con el repositorio antiguo.
+3. **Limpieza en GitHub (AUD-005):** opción elegida: **repositorio nuevo y limpio**. El usuario renombra el actual a `cerebrojm-antiguo`, crea uno vacío `cerebrojm`, se migran las ramas limpias, se verifican todas las referencias y se borra el antiguo. El proxy de Git del entorno de trabajo no permite borrar la rama de respaldo; desaparece con el repositorio antiguo. **Ejecutado el 2026-12-09:** el usuario borró `cerebrojm-antiguo` y se revisaron todas las referencias del repositorio nuevo sin encontrar datos personales.
 
 4. **Quitar `{{hostname}}`** de los mensajes de commit (AUD-006).
 
